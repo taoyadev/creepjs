@@ -65,6 +65,12 @@ describe('request logging middleware', () => {
     expect(logSpy).toHaveBeenCalledWith(
       expect.stringContaining('"msg":"fingerprint.accepted"')
     );
+    const { fingerprintId } = await res.json<{ fingerprintId: string }>();
+    const logs = logSpy.mock.calls.flat().join('\n');
+    expect(fingerprintId).toBeTruthy();
+    expect(logs.includes(fingerprintId)).toBe(false);
+    expect(logs.includes('fp_log')).toBe(false);
+    expect(logs.includes('"fingerprint_id"')).toBe(false);
     expect(logSpy).toHaveBeenCalledWith(
       expect.stringContaining('"request_id"')
     );

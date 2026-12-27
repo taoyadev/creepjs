@@ -27,6 +27,8 @@ export interface BaselineSummary {
   rarityPercent: number | null;
   sampleCount: number;
   availableComponents: number;
+  estimates: Array<BaselineEstimate & { rarity: number; sampleSize: number }>;
+  withheld: string[];
 }
 
 export interface BaselineProgress {
@@ -103,49 +105,44 @@ export function labelForBaselineComponent(component: BaselineComponent) {
   return labels[component];
 }
 
+function hasEstimate(
+  estimate: BaselineEstimate | undefined
+): estimate is BaselineEstimate & { rarity: number; sampleSize: number } {
+  return (
+    estimate?.suppressed === false &&
+    typeof estimate.rarity === 'number' &&
+    estimate.rarity >= 0 &&
+    estimate.rarity <= 1 &&
+    typeof estimate.sampleSize === 'number' &&
+    Number.isInteger(estimate.sampleSize) &&
+    estimate.sampleSize > 0
+  );
+}
+
 export function summarizeBaseline(
   baseline: BaselineResponse | null | undefined
 ): BaselineSummary | null {
   if (!baseline) return null;
-  if (getBaselineProgress(baseline).warming) {
-    return {
-      rarityScore: null,
-      rarityPercent: null,
-      sampleCount: baseline.totalSamples,
-      availableComponents: 0,
-    };
-  }
+  const traits = Object.values(baseline.estimates ?? {});
+  const estimates = getBaselineProgress(baseline).warming
+    ? []
+    : traits.filter(hasEstimate);
+  const withheld = traits
+    .filter((trait) => trait?.suppressed)
+    .map((trait) => labelForBaselineComponent(trait.component));
 
-  const estimates = Object.values(baseline.estimates).filter(
-    (
-      estimate
-    ): estimate is BaselineEstimate & { rarity: number; sampleSize: number } =>
-      Boolean(
-        estimate &&
-          !estimate.suppressed &&
-          typeof estimate.rarity === 'number' &&
-          typeof estimate.sampleSize === 'number'
-      )
-  );
-
-  if (estimates.length === 0) {
-    return {
-      rarityScore: null,
-      rarityPercent: null,
-      sampleCount: baseline.totalSamples,
-      availableComponents: 0,
-    };
-  }
-
-  const rarityScore =
-    estimates.reduce((sum, estimate) => sum + (1 - estimate.rarity), 0) /
-    estimates.length;
+  const rarityScore = estimates.length
+    ? estimates.reduce((sum, estimate) => sum + (1 - estimate.rarity), 0) /
+      estimates.length
+    : null;
 
   return {
     rarityScore,
-    rarityPercent: Math.round(rarityScore * 100),
+    rarityPercent: rarityScore === null ? null : Math.round(rarityScore * 100),
     sampleCount: baseline.totalSamples,
     availableComponents: estimates.length,
+    estimates,
+    withheld,
   };
 }
 
@@ -153,7 +150,7 @@ export function getBaselineEstimate(
   baseline: BaselineResponse | null | undefined,
   component: BaselineComponent
 ) {
-  return baseline?.estimates[component] ?? null;
+  return baseline?.estimates?.[component] ?? null;
 }
 
 export function formatBaselineInsight(
@@ -163,13 +160,15 @@ export function formatBaselineInsight(
 ) {
   if (!estimate) return null;
   const threshold = kAnonThreshold ?? 20;
-  if (totalSamples === undefined || totalSamples < threshold) {
-    return `Baseline warming up (${totalSamples ?? 0}/${threshold})`;
+  if (totalSamples === undefined) return 'No estimate available for this trait';
+  if (totalSamples < threshold) {
+    return `Baseline warming up (${totalSamples}/${threshold})`;
   }
   if (estimate.suppressed) {
     return `Population rarity hidden until at least ${threshold} matching samples exist`;
   }
 
-  const rarityPercent = Math.round((1 - (estimate.rarity ?? 0)) * 100);
+  if (!hasEstimate(estimate)) return 'No estimate available for this trait';
+  const rarityPercent = Math.round((1 - estimate.rarity) * 100);
   return `${rarityPercent}% rare in the anonymous population baseline`;
 }

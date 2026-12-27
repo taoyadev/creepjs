@@ -62,7 +62,6 @@ app.post(
       msg: 'fingerprint.accepted',
       request_id: c.get('requestId'),
       quota_used: c.get('quotaUsed'),
-      fingerprint_id: fingerprintId,
       reported_id_matches: reportedIdMatches,
       coverage_ratio: coverage.ratio,
       coverage_successful: coverage.successful,

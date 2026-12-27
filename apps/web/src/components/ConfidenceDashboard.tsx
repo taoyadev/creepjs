@@ -333,13 +333,12 @@ export function ConfidenceDashboard({
                   Avg per Attempted
                 </div>
               </div>
-              {baseline && (
+              {baselineSummary && (
                 <div className="bg-muted/50 col-span-2 space-y-1 rounded-lg p-4">
                   <div className="text-primary text-2xl font-bold">
                     {baselineProgress.warming
                       ? `${baselineProgress.sampleCount}/${baselineProgress.threshold}`
-                      : baselineSummary?.rarityPercent !== null &&
-                          baselineSummary?.rarityPercent !== undefined
+                      : baselineSummary.rarityPercent !== null
                         ? `${baselineSummary.rarityPercent}%`
                         : '—'}
                   </div>
@@ -350,10 +349,12 @@ export function ConfidenceDashboard({
                   </div>
                   <div className="text-muted-foreground text-xs">
                     {baselineProgress.warming
-                      ? `Population rarity stays hidden until ${baselineProgress.threshold} anonymous samples are available.`
-                      : baselineSummary
-                        ? `Blended from ${baselineSummary.availableComponents} baseline-backed signals across ${baselineSummary.sampleCount} samples.`
-                        : 'Awaiting baseline response from the API.'}
+                      ? `Rarity estimates need at least ${baselineProgress.threshold} API submissions.`
+                      : baselineSummary.availableComponents
+                        ? `Average for ${baselineSummary.availableComponents} comparable traits across ${baselineSummary.sampleCount} API submissions.`
+                        : baselineSummary.withheld.length
+                          ? 'Matching counts are below the disclosure threshold.'
+                          : 'No comparable traits were returned.'}
                   </div>
                 </div>
               )}

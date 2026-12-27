@@ -28,6 +28,26 @@ const result = {
 } as unknown as FingerprintResult;
 
 describe('toStoredHistoryResult', () => {
+  it('sanitizes both collector copies without changing the live report', () => {
+    const collectors = {
+      media: { status: 'success', duration: 1, value: result.data.media },
+      webrtc: { status: 'success', duration: 2, value: result.data.webrtc },
+      timezone: { status: 'success', duration: 3, value: result.data.timezone },
+    } as const;
+    const stored = toStoredHistoryResult({ ...result, collectors });
+    for (const key of ['media', 'webrtc'] as const) {
+      expect(stored.collectors[key].value).toEqual(stored.data[key]);
+      expect(collectors[key].value).toBe(result.data[key]);
+      expect(stored.collectors[key].duration).toBe(collectors[key].duration);
+    }
+    expect(stored.collectors.timezone).toEqual(collectors.timezone);
+    expect(stored.fingerprintId).toBe(result.fingerprintId);
+    expect(result.data.media?.devices[0]?.label).toBeTruthy();
+    const partial = toStoredHistoryResult({ ...result, data: {}, collectors });
+    expect(partial.collectors.media.value).toBeUndefined();
+    expect(partial.collectors.webrtc.value).toBeUndefined();
+  });
+
   it('drops WebRTC addresses and device labels but keeps the rest', () => {
     const stored = toStoredHistoryResult(result);
     const json = JSON.stringify(stored);

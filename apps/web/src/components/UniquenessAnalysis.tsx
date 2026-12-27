@@ -14,7 +14,6 @@ import {
   getBaselineProgress,
   labelForBaselineComponent,
   summarizeBaseline,
-  type BaselineEstimate,
   type BaselineResponse,
 } from '@/lib/uniqueness-baseline';
 
@@ -25,7 +24,7 @@ interface UniquenessAnalysisProps {
 export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
   const progress = getBaselineProgress(baseline);
 
-  if (progress.warming) {
+  if (baseline && progress.warming) {
     return (
       <Card className="border-primary/20 bg-primary/5" aria-live="polite">
         <CardHeader>
@@ -34,8 +33,9 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
             Baseline warming up ({progress.sampleCount}/{progress.threshold})
           </CardTitle>
           <CardDescription>
-            Population rarity is intentionally hidden until the anonymous
-            baseline reaches its k-anonymity threshold.
+            Rarity estimates need at least {progress.threshold} recorded API
+            submissions, including {progress.threshold} matches for each trait
+            shown.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -45,30 +45,25 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
             max={progress.threshold}
           />
           <p className="text-muted-foreground text-sm leading-6">
-            Your live collector values and coverage remain available above.
-            CreepJS will not turn a first visit or a tiny local history into a
-            fabricated uniqueness percentage.
+            You can still inspect this scan and compare it with your local
+            history. Neither adds to this sample.
           </p>
         </CardContent>
       </Card>
     );
   }
 
-  const estimates = Object.values(baseline?.estimates ?? {}).filter(
-    (
-      estimate
-    ): estimate is BaselineEstimate & {
-      rarity: number;
-      sampleSize: number;
-    } =>
-      Boolean(
-        estimate &&
-          !estimate.suppressed &&
-          typeof estimate.rarity === 'number' &&
-          typeof estimate.sampleSize === 'number'
-      )
-  );
   const summary = summarizeBaseline(baseline);
+  if (!summary || (!summary.estimates.length && !summary.withheld.length)) {
+    return (
+      <p role="status" className="text-muted-foreground text-sm">
+        No comparable traits were returned. Your local report is still
+        available.
+      </p>
+    );
+  }
+
+  const { estimates, withheld } = summary;
 
   return (
     <div className="space-y-6">
@@ -76,41 +71,46 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Shield className="h-5 w-5" aria-hidden="true" />
-            Anonymous Population Baseline
+            API submission sample
           </CardTitle>
           <CardDescription>
-            Baseline-backed rarity context across coarse, k-anonymous signal
-            buckets—not an identity score or a probability of fraud.
+            The sample counts all recorded fingerprint API submissions over
+            time, including repeat submissions and those missing a trait. One
+            person can contribute more than once.
+            {estimates.length > 0 && (
+              <>
+                {' '}
+                Rarity is 100% minus the share of submissions matching a trait’s
+                group. The average covers only the traits shown below.
+              </>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div className="bg-muted/50 rounded-lg p-4">
-            <div className="text-muted-foreground text-sm">Total samples</div>
+            <div className="text-muted-foreground text-sm">API submissions</div>
             <div className="mt-1 text-2xl font-bold">
               {progress.sampleCount}
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-4">
             <div className="text-muted-foreground text-sm">
-              Revealed signal buckets
+              Comparable traits
             </div>
             <div className="mt-1 text-2xl font-bold">{estimates.length}</div>
           </div>
           <div className="bg-muted/50 rounded-lg p-4">
-            <div className="text-muted-foreground text-sm">
-              Average rarity context
-            </div>
+            <div className="text-muted-foreground text-sm">Average rarity</div>
             <div className="mt-1 text-2xl font-bold">
-              {summary?.rarityPercent === null ||
-              summary?.rarityPercent === undefined
-                ? 'Suppressed'
+              {summary.rarityPercent === null
+                ? 'Withheld'
                 : `${summary.rarityPercent}%`}
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {estimates.length > 0 ? (
+      {estimates.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {estimates.map((estimate) => {
             const rarityPercent = Math.round((1 - estimate.rarity) * 100);
@@ -128,15 +128,16 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground text-sm">
-                    {estimate.sampleSize} matching samples among{' '}
-                    {progress.sampleCount} anonymous observations.
+                    {estimate.sampleSize} matches in {progress.sampleCount} API
+                    submissions.
                   </p>
                 </CardContent>
               </Card>
             );
           })}
         </div>
-      ) : (
+      )}
+      {withheld.length > 0 && (
         <Card className="bg-muted/40">
           <CardContent className="flex items-start gap-3 pt-6">
             <LockKeyhole
@@ -144,9 +145,8 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
               aria-hidden="true"
             />
             <p className="text-muted-foreground text-sm leading-6">
-              The overall baseline is ready, but every matching signal bucket
-              remains below its disclosure threshold. No rarity percentages are
-              shown.
+              Withheld for {withheld.join(', ')} because each group has fewer
+              than {progress.threshold} matches. The exact counts are hidden.
             </p>
           </CardContent>
         </Card>
