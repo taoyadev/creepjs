@@ -38,7 +38,7 @@ This document describes the high-level architecture of the CreepJS monorepo (web
   - `TOKENS` (token records)
   - `RATE_LIMIT` (legacy rate limit buckets; counting moved to `QUOTA`)
   - `IP_CACHE` (optional IP metadata cache)
-  - `FP_STATS` (legacy uniqueness buckets, read once to seed `STATS`)
+  - `FP_STATS` (legacy counts read until an increment persists that key in `STATS`)
 - Durable Object bindings:
   - `QUOTA` → `QuotaCounter` (atomic daily caps, one object per counter)
   - `STATS` → `StatsCounter` (cumulative uniqueness buckets, one object)

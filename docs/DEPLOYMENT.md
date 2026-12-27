@@ -524,9 +524,15 @@ burst went through a daily cap in full.
 live in one `StatsCounter` object (`STATS` binding), incremented after each
 fingerprint response via `waitUntil`. They used to be KV read-modify-writes,
 which lost counts under concurrency and, on the shared total key, exceeded
-KV's per-key write rate and failed requests. The first time the object sees a
-key it seeds it from the old `FP_STATS` KV value, so history carries over; KV
-is not written after that.
+KV's per-key write rate and failed requests. For keys absent from object storage, the object reads
+legacy `FP_STATS` values without writing them back. Only an increment
+persists the updated counters. Previously stored counts retain precedence.
+
+The API deployment runs the fingerprint, partner event and invalid batch
+checks on the isolated Worker before publishing. Production verification
+requires the deployed version at 100% traffic, healthy Worker responses and
+the expected GET rejections and OPTIONS behavior. It never submits a report
+or calls the metered comparison GET.
 
 **Rollback note:** a Worker version that predates migration tag `v1` has no
 `QUOTA` binding. Rolling back past this deploy therefore also reverts the

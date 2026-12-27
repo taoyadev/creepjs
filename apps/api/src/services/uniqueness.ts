@@ -83,8 +83,8 @@ function bucketizeScreen(data: UniquenessInput['screen']) {
 }
 
 function toKAnon(env: Env['Bindings']) {
-  const parsed = Number.parseInt(env.FP_STATS_K_ANON ?? '', 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_K_ANON;
+  const parsed = Number(env.FP_STATS_K_ANON);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : DEFAULT_K_ANON;
 }
 
 function bucketKey(component: UniquenessComponent, bucket: string) {
@@ -148,6 +148,7 @@ async function statsCall(
     method: 'POST',
     body: JSON.stringify(body),
   });
+  if (!response.ok) throw new Error('Statistics unavailable');
   return response.json<StatsResult>();
 }
 
@@ -177,7 +178,7 @@ function parseComponentQuery(query: string) {
   ];
 
   for (const component of componentKeys) {
-    const value = params.get(component);
+    const value = params.get(component)?.trim();
     if (!value) continue;
 
     if (component === 'canvas') {
@@ -186,8 +187,8 @@ function parseComponentQuery(query: string) {
     }
 
     if (component === 'fonts') {
-      const parsed = Number.parseInt(value, 10);
-      if (Number.isFinite(parsed)) {
+      const parsed = Number(value);
+      if (/^\d+$/.test(value) && Number.isSafeInteger(parsed)) {
         samples.push({
           component,
           bucket: hashBucket(bucketizeFonts(parsed)),
@@ -226,12 +227,27 @@ export async function getUniquenessEstimates(
     ],
   });
 
-  const totalSamples = counts[TOTAL_KEY] ?? 0;
+  const totalSamples = counts[TOTAL_KEY];
+  if (
+    totalSamples === undefined ||
+    !Number.isSafeInteger(totalSamples) ||
+    totalSamples < 0
+  ) {
+    throw new Error('Invalid statistics total');
+  }
   const kAnonThreshold = toKAnon(env);
   const estimates: Partial<Record<UniquenessComponent, ComponentEstimate>> = {};
 
   for (const { component, bucket } of buckets) {
-    const sampleSize = counts[bucketKey(component, bucket)] ?? 0;
+    const sampleSize = counts[bucketKey(component, bucket)];
+    if (
+      sampleSize === undefined ||
+      !Number.isSafeInteger(sampleSize) ||
+      sampleSize < 0 ||
+      sampleSize > totalSamples
+    ) {
+      throw new Error('Invalid statistics count');
+    }
     const suppressed =
       totalSamples < kAnonThreshold || sampleSize < kAnonThreshold;
 
