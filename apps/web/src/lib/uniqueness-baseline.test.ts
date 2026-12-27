@@ -23,6 +23,49 @@ function baseline(totalSamples: number): BaselineResponse {
 }
 
 describe('uniqueness baseline honesty', () => {
+  it.each([
+    [400, 20, 19, 0.0475],
+    [400, 20, 401, 1],
+    [400, 20, 20, 0.25],
+    [400, 0, 20, 0.05],
+    [400, 19.5, 20, 0.05],
+    [400.5, 20, 20, 0.05],
+    [Number.NaN, 20, 20, 0.05],
+  ])(
+    'rejects inconsistent evidence (%s total, %s required, %s matches, %s share)',
+    (total, k, matches, share) => {
+      const value = baseline(total);
+      value.kAnonThreshold = k;
+      const trait = {
+        ...value.estimates.canvas!,
+        sampleSize: matches,
+        rarity: share,
+      };
+      value.estimates.canvas = trait;
+      expect(summarizeBaseline(value)?.rarityPercent ?? null).toBeNull();
+      expect(formatBaselineInsight(trait, k, total)).toBe(
+        'No estimate available for this trait'
+      );
+    }
+  );
+
+  it('uses the four-decimal API share and accepts only consistent disclosed traits', () => {
+    const ready = baseline(60);
+    ready.estimates.canvas!.rarity = 0.3333;
+    ready.estimates.webgl = {
+      ...ready.estimates.canvas!,
+      component: 'webgl',
+      sampleSize: 1,
+      rarity: 0.0167,
+    };
+    expect(summarizeBaseline(ready)).toMatchObject({
+      availableComponents: 1,
+      rarityPercent: 67,
+    });
+    expect(formatBaselineInsight(ready.estimates.canvas, undefined, 60)).toBe(
+      'No estimate available for this trait'
+    );
+  });
   it('does not infer a rate from an absent share or count', () => {
     const ready = baseline(400);
     const valid = { ...ready.estimates.canvas!, sampleSize: 20 };

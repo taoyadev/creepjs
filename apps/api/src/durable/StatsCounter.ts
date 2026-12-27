@@ -16,8 +16,8 @@ export type StatsRequest =
 export type StatsResult = Record<string, number>;
 
 interface StatsEnv {
-  /** Pre-migration counters, read once per key so history carries over. */
-  FP_STATS?: KVNamespace;
+  /** Read legacy counts until the first actual increment persists the key. */
+  FP_STATS: KVNamespace;
 }
 
 export class StatsCounter {
@@ -33,10 +33,17 @@ export class StatsCounter {
     const body = await request.json<StatsRequest>();
     // Storage reads yield, so concurrent increments could otherwise interleave
     // between the read and the write and drop a count.
-    const result = await this.state.blockConcurrencyWhile(() =>
-      this.apply(body)
-    );
-    return Response.json(result);
+    return this.state.blockConcurrencyWhile(async () => {
+      try {
+        return Response.json(await this.apply(body));
+      } catch {
+        // Reject the operation without breaking the input gate for other reads.
+        return Response.json(
+          { error: 'Statistics unavailable' },
+          { status: 500 }
+        );
+      }
+    });
   }
 
   private async apply(request: StatsRequest): Promise<StatsResult> {
@@ -51,29 +58,20 @@ export class StatsCounter {
     return counts;
   }
 
-  /** Current counts, seeding any key this object has not stored yet from KV. */
+  /** Read through to legacy KV without materializing client-selected keys. */
   private async load(keys: string[]): Promise<StatsResult> {
     const stored = await this.state.storage.get<number>(keys);
     const counts: StatsResult = {};
-    const seeded: StatsResult = {};
-
     for (const key of keys) {
-      const value = stored.get(key);
-      if (value !== undefined) {
-        counts[key] = value;
-        continue;
+      let count = stored.get(key);
+      if (count === undefined) {
+        const raw = await this.env.FP_STATS.get(key, 'text');
+        count = raw === null ? 0 : /^\d+$/.test(raw) ? Number(raw) : NaN;
       }
-      const legacy = Number.parseInt(
-        (await this.env.FP_STATS?.get(key, 'text')) ?? '0',
-        10
-      );
-      counts[key] = Number.isFinite(legacy) ? legacy : 0;
-      seeded[key] = counts[key];
-    }
-
-    // Persist seeds even on a read, so KV is consulted once per key.
-    if (Object.keys(seeded).length > 0) {
-      await this.state.storage.put(seeded);
+      if (!Number.isSafeInteger(count) || count < 0) {
+        throw new Error('Invalid statistics counter');
+      }
+      counts[key] = count;
     }
     return counts;
   }

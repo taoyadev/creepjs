@@ -37,6 +37,15 @@ export interface BaselineProgress {
   warming: boolean;
 }
 
+function validSample(total: number, threshold: number) {
+  return (
+    Number.isSafeInteger(total) &&
+    total >= 0 &&
+    Number.isSafeInteger(threshold) &&
+    threshold > 0
+  );
+}
+
 export function getBaselineProgress(
   baseline: BaselineResponse | null | undefined
 ): BaselineProgress {
@@ -45,7 +54,11 @@ export function getBaselineProgress(
   return {
     sampleCount,
     threshold,
-    warming: sampleCount < threshold,
+    warming: Boolean(
+      baseline &&
+        validSample(baseline.totalSamples, baseline.kAnonThreshold) &&
+        sampleCount < threshold
+    ),
   };
 }
 
@@ -87,46 +100,67 @@ export async function fetchBaseline(
   const query = buildBaselineQuery(result);
   if (!query) return null;
 
-  return fetchJson<BaselineResponse>(`/v1/stats/uniqueness?${query}`, {
-    signal,
-    timeoutMs: 8000,
-  });
+  const baseline = await fetchJson<BaselineResponse>(
+    `/v1/stats/uniqueness?${query}`,
+    {
+      signal,
+      timeoutMs: 8000,
+    }
+  );
+  if (
+    !baseline ||
+    !validSample(baseline.totalSamples, baseline.kAnonThreshold) ||
+    !baseline.estimates ||
+    typeof baseline.estimates !== 'object' ||
+    Array.isArray(baseline.estimates)
+  )
+    return null;
+  return baseline;
 }
 
-export function labelForBaselineComponent(component: BaselineComponent) {
-  const labels: Record<BaselineComponent, string> = {
-    canvas: 'Canvas',
-    webgl: 'WebGL',
-    timezone: 'Timezone',
-    fonts: 'Fonts',
-    screen: 'Screen',
-  };
+const labels: Record<BaselineComponent, string> = {
+  canvas: 'Canvas',
+  webgl: 'WebGL',
+  timezone: 'Timezone',
+  fonts: 'Fonts',
+  screen: 'Screen',
+};
 
+export function labelForBaselineComponent(component: BaselineComponent) {
   return labels[component];
 }
 
 function hasEstimate(
-  estimate: BaselineEstimate | undefined
+  estimate: BaselineEstimate | undefined,
+  total: number,
+  threshold: number
 ): estimate is BaselineEstimate & { rarity: number; sampleSize: number } {
   return (
     estimate?.suppressed === false &&
-    typeof estimate.rarity === 'number' &&
-    estimate.rarity >= 0 &&
-    estimate.rarity <= 1 &&
+    typeof estimate.bucket === 'string' &&
+    estimate.bucket.trim().length > 0 &&
     typeof estimate.sampleSize === 'number' &&
-    Number.isInteger(estimate.sampleSize) &&
-    estimate.sampleSize > 0
+    Number.isSafeInteger(estimate.sampleSize) &&
+    estimate.sampleSize >= threshold &&
+    estimate.sampleSize <= total &&
+    // The v1 API returns the matching fraction rounded to four decimals.
+    estimate.rarity === Number((estimate.sampleSize / total).toFixed(4))
   );
 }
 
 export function summarizeBaseline(
   baseline: BaselineResponse | null | undefined
 ): BaselineSummary | null {
-  if (!baseline) return null;
-  const traits = Object.values(baseline.estimates ?? {});
+  if (!baseline || !validSample(baseline.totalSamples, baseline.kAnonThreshold))
+    return null;
+  const traits = (Object.keys(labels) as BaselineComponent[])
+    .map((key) => getBaselineEstimate(baseline, key))
+    .filter((trait) => trait !== null);
   const estimates = getBaselineProgress(baseline).warming
     ? []
-    : traits.filter(hasEstimate);
+    : traits.filter((trait) =>
+        hasEstimate(trait, baseline.totalSamples, baseline.kAnonThreshold)
+      );
   const withheld = traits
     .filter((trait) => trait?.suppressed)
     .map((trait) => labelForBaselineComponent(trait.component));
@@ -150,7 +184,8 @@ export function getBaselineEstimate(
   baseline: BaselineResponse | null | undefined,
   component: BaselineComponent
 ) {
-  return baseline?.estimates?.[component] ?? null;
+  const estimate = baseline?.estimates?.[component];
+  return estimate?.component === component ? estimate : null;
 }
 
 export function formatBaselineInsight(
@@ -159,8 +194,13 @@ export function formatBaselineInsight(
   totalSamples?: number
 ) {
   if (!estimate) return null;
-  const threshold = kAnonThreshold ?? 20;
-  if (totalSamples === undefined) return 'No estimate available for this trait';
+  const threshold = kAnonThreshold;
+  if (
+    totalSamples === undefined ||
+    threshold === undefined ||
+    !validSample(totalSamples, threshold)
+  )
+    return 'No estimate available for this trait';
   if (totalSamples < threshold) {
     return `Baseline warming up (${totalSamples}/${threshold})`;
   }
@@ -168,7 +208,8 @@ export function formatBaselineInsight(
     return `Population rarity hidden until at least ${threshold} matching samples exist`;
   }
 
-  if (!hasEstimate(estimate)) return 'No estimate available for this trait';
+  if (!hasEstimate(estimate, totalSamples, threshold))
+    return 'No estimate available for this trait';
   const rarityPercent = Math.round((1 - estimate.rarity) * 100);
   return `${estimate.sampleSize} matches in ${totalSamples} API submissions · ${rarityPercent}% rarity`;
 }

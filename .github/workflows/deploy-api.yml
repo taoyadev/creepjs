@@ -142,6 +142,13 @@ jobs:
           pnpm --filter @creepjs/sdk build
           pnpm --filter @creepjs/api build
 
+      # The local Worker has isolated KV and Durable Objects. Never submit a
+      # fixture to the deployed Worker or charge a real token for release QA.
+      - name: Verify submission contracts and read-only probes on the candidate
+        run: pnpm --dir apps/api exec vitest run tests/release-checks.test.ts tests/stats-read.test.ts
+        env:
+          NODE_ENV: test
+
       - name: Deploy to Cloudflare Workers
         id: deploy
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
@@ -182,101 +189,35 @@ jobs:
             echo "status=success" >> $GITHUB_OUTPUT
           fi
 
-      - name: Health check - Fingerprint endpoint
-        if: steps.health-check-root.outputs.status == 'success'
+      - name: Read the active Worker deployment
+        id: active
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: 'apps/api'
+          quiet: 'true'
+          command: deployments status --json
+
+      - name: Require the deployed version, Worker health and read-only routing
+        env:
+          DEPLOY_OUTPUT: ${{ steps.deploy.outputs.command-output }}
+          ACTIVE_DEPLOYMENT: ${{ steps.active.outputs.command-output }}
         run: |
-          echo "Testing fingerprint endpoint..."
-          response_file="$RUNNER_TEMP/fingerprint-smoke.json"
-          # workers.dev, as in the batch check below: the custom domain's WAF
-          # answers GitHub-hosted runners with 403. The body is the fixture an
-          # API test posts, so a schema change cannot silently break this.
-          status_code=$(curl -sS --max-time 20 \
-            -o "$response_file" \
-            -w "%{http_code}" \
-            https://creepjs-api.difft.workers.dev/v1/fingerprint \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -H "X-API-Token: ${{ secrets.TEST_API_TOKEN }}" \
-            --data-binary @apps/api/tests/fixtures/deploy-smoke-fingerprint.json)
-
-          echo "Response code: $status_code"
-          if [ "$status_code" != "200" ]; then
-            echo "::error::Fingerprint endpoint smoke returned $status_code"
-            cat "$response_file"
-            exit 1
-          fi
-
-          node - "$response_file" <<'NODE'
-          const fs = require('node:fs');
-          const response = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          // The server derives the ID; it must not echo the submitted one.
-          if (
-            typeof response.fingerprintId !== 'string' ||
-            response.fingerprintId.length === 0 ||
-            response.fingerprintId === 'deploy-smoke'
-          ) {
-            console.error('::error::Fingerprint endpoint response is invalid');
-            process.exit(1);
-          }
-          console.log('✅ Fingerprint endpoint check passed!');
-          NODE
-
-      - name: Health check - Partner event contract
-        if: steps.health-check-root.outputs.status == 'success'
-        run: |
-          response_file="$RUNNER_TEMP/partner-event-smoke.txt"
-          status_code=$(curl -sS --max-time 20 \
-            -o "$response_file" -w "%{http_code}" \
-            https://creepjs-api.difft.workers.dev/v1/events \
-            -X POST -H "Origin: https://creepjs.org" \
-            -H "Content-Type: text/plain" \
-            -d '{"name":"partner_impression","path":"/proxy-providers","props":{"label":"release-validation","section":"partner-directory"}}')
-          if [ "$status_code" != "204" ] || [ -s "$response_file" ]; then
-            echo "::error::Partner event contract returned $status_code; expected an empty 204"
-            exit 1
-          fi
-          echo "Partner event accepted; this is not a storage-persistence check."
-
-      - name: Health check - Batch endpoint contract
-        if: steps.health-check-root.outputs.status == 'success'
-        run: |
-          echo "Testing authenticated batch contract without an upstream IP lookup..."
-          response_file="$RUNNER_TEMP/batch-smoke.json"
-          # The custom domain may WAF-block GitHub-hosted runners. This origin
-          # targets the exact deployed Worker version without that edge policy.
-          status_code=$(curl -sS --max-time 20 \
-            -o "$response_file" \
-            -w "%{http_code}" \
-            https://creepjs-api.difft.workers.dev/v1/ip/batch \
-            -X POST \
-            -H "Content-Type: application/json" \
-            -H "X-API-Token: ${{ secrets.TEST_API_TOKEN }}" \
-            -d '{"ips":["not-an-ip"]}')
-
-          echo "Response code: $status_code"
-          if [ "$status_code" != "200" ]; then
-            echo "::error::Batch endpoint smoke returned $status_code"
-            exit 1
-          fi
-
-          node - "$response_file" <<'NODE'
-          const fs = require('node:fs');
-          const response = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-          const valid =
-            response.submittedCount === 1 &&
-            response.validCount === 0 &&
-            response.invalidCount === 1 &&
-            response.quotaCost === 1 &&
-            response.results?.length === 1 &&
-            response.results[0]?.outcome === 'invalid' &&
-            response.results[0]?.status === 400;
-
-          if (!valid) {
-            console.error('::error::Batch endpoint response contract mismatch');
-            process.exit(1);
-          }
-
-          console.log('✅ Batch endpoint contract check passed!');
+          node --experimental-strip-types --input-type=module <<'NODE'
+          import { verifyActiveVersion, verifyReadOnlyRoutes } from './apps/api/tests/release-checks.ts';
+          const id = verifyActiveVersion(process.env.DEPLOY_OUTPUT, process.env.ACTIVE_DEPLOYMENT);
+          // GitHub-hosted runners can encounter edge challenges on the custom
+          // domain. Use the same Worker origin as the previous release checks.
+          await verifyReadOnlyRoutes((path, method) =>
+            fetch('https://creepjs-api.difft.workers.dev' + path, {
+              method,
+              headers: { Origin: 'https://creepjs.org' },
+              redirect: 'error',
+              signal: AbortSignal.timeout(10000),
+            })
+          );
+          console.log('Verified active Worker version', id);
           NODE
 
       # Only roll back a version this run actually shipped. If install, build

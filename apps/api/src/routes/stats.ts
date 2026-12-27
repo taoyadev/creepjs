@@ -10,6 +10,8 @@ const app = new Hono<Env>();
 const STATS_DAILY_PER_IP_DEFAULT = 120;
 
 app.get('/uniqueness', async (c) => {
+  // This URL can carry private traits. Always enforce the visitor quota.
+  c.header('Cache-Control', 'private, no-store');
   const limit = intEnv(c.env.STATS_DAILY_PER_IP, STATS_DAILY_PER_IP_DEFAULT);
   const key = await visitorQuotaKey(c, 'stats:ip');
   const reservation = await reserveQuota(c.env, key, { limit });

@@ -30,13 +30,13 @@
   ],
   "deploy": [
     {
-      "name": "Publish the Web-only update through protected GitHub Actions",
-      "argv": ["./deploy-direct.sh", "web"]
+      "name": "Publish API and Web through protected GitHub Actions",
+      "argv": ["./deploy-direct.sh", "all"]
     }
   ],
   "verify": [
     {
-      "name": "Verify the canonical checker and SDK after the Web workflow",
+      "name": "Verify the canonical checker and SDK after both workflows",
       "argv": [
         "openclaw-ops",
         "e2e",
