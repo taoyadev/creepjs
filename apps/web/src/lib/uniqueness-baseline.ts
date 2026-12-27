@@ -170,5 +170,5 @@ export function formatBaselineInsight(
 
   if (!hasEstimate(estimate)) return 'No estimate available for this trait';
   const rarityPercent = Math.round((1 - estimate.rarity) * 100);
-  return `${rarityPercent}% rare in the anonymous population baseline`;
+  return `${estimate.sampleSize} matches in ${totalSamples} API submissions · ${rarityPercent}% rarity`;
 }

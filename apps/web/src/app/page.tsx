@@ -7,9 +7,8 @@ import { HomeFingerprintScan } from '@/components/home/HomeFingerprintScan';
 import { LiveIpCard } from '@/components/home/LiveIpCard';
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Browser Fingerprint Checker & IP Risk Analysis',
   description:
-    'Run a privacy-first browser fingerprint check, inspect your public IP risk context, and learn which signals websites can observe with CreepJS.',
+    'Check this browser’s fingerprint and public IP risk. See which signals were available, learn what changes an ID and compare saved scans in the checker.',
   path: '/',
 });
 
@@ -18,6 +17,11 @@ export default function HomePage() {
     <>
       <StructuredData
         data={[
+          structuredData.webPage({
+            name: SITE_CONFIG.title,
+            description: SITE_CONFIG.description,
+            path: '/',
+          }),
           structuredData.webApplication({
             name: 'CreepJS Browser Fingerprint and IP Risk Platform',
             description:
@@ -33,12 +37,13 @@ export default function HomePage() {
             Browser fingerprint check
           </h1>
           <p className="text-muted-foreground leading-7">
-            This page scans your browser as soon as it loads. See the ID a
-            website can compute from it and the signals behind that ID.
+            With JavaScript enabled, CreepJS scans this browser on load. Inspect
+            your signals here or compare saved scans in the checker.
           </p>
           <p className="text-muted-foreground text-sm leading-6">
-            The scan runs in this tab and its results stay here. Its WebRTC
-            check contacts Google STUN servers, which can see your IP address.{' '}
+            The fingerprint stays in this tab. Its WebRTC check contacts Google
+            STUN servers, which see your IP address. A separate request checks
+            your public IP.{' '}
             <Link
               href="/privacy#data"
               className="text-primary underline underline-offset-4"
@@ -48,9 +53,13 @@ export default function HomePage() {
           </p>
         </header>
         <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <HomeFingerprintScan />
+          <div className="live-only min-w-0">
+            <HomeFingerprintScan />
+          </div>
           <div className="grid min-w-0 gap-5">
-            <LiveIpCard />
+            <div className="live-only">
+              <LiveIpCard />
+            </div>
             <nav
               aria-label="Choose your next task"
               className="grid gap-1 sm:grid-cols-3 lg:grid-cols-1"
@@ -105,11 +114,9 @@ export default function HomePage() {
             data stays unknown.
           </p>
           <p className="text-muted-foreground text-sm leading-7">
-            This page and the full checker start a scan when they load, and both
-            include the WebRTC check that contacts Google STUN servers. This
-            page does not save scan results; the full checker keeps sanitized
-            history in this browser, which you can clear there. API submissions
-            happen from the playground when you run a request.{' '}
+            The homepage saves no scan history. The checker saves scans in this
+            browser and only requests a population comparison when you choose
+            it. The SDK and playground can submit a full snapshot with a token.{' '}
             <Link
               href="/privacy"
               className="text-primary underline underline-offset-4"
@@ -119,7 +126,7 @@ export default function HomePage() {
             .
           </p>
           <p className="text-muted-foreground text-sm leading-7">
-            CreepJS.org is this educational diagnostic and API. It is separate
+            CreepJS.org is an independent diagnostic and API. It is separate
             from{' '}
             <a
               href="https://github.com/abrahamjuliot/creepjs"
@@ -132,6 +139,18 @@ export default function HomePage() {
             .
           </p>
           <div className="flex flex-wrap gap-4 text-sm">
+            <a
+              className="text-primary underline underline-offset-4"
+              href="/index.md"
+            >
+              Read the Markdown guide
+            </a>
+            <a
+              className="text-primary underline underline-offset-4"
+              href="/llms.txt"
+            >
+              Text index for assistants
+            </a>
             <Link
               href="/fingerprint"
               className="text-primary underline underline-offset-4"

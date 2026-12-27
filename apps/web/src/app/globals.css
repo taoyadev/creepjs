@@ -137,3 +137,12 @@
     scroll-margin-top: 5rem;
   }
 }
+
+/* Keep the static instructions usable when no scan can start. */
+@media (scripting: none) {
+  .live-only,
+  nav[aria-label='Checker sections']
+    a:is([href='#scan'], [href='#trust'], [href='#history']) {
+    display: none;
+  }
+}

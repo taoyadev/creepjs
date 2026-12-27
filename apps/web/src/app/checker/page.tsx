@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { comparisonGuide, GUIDE_DATE } from '@/lib/comparison-guide';
 import { collectorManifest, type CollectorManifestEntry } from '@creepjs/core';
 import { CheckerApp } from '@/components/checker/CheckerApp';
 import { CheckerSectionNav } from '@/components/checker/CheckerSectionNav';
@@ -60,27 +61,32 @@ export default function CheckerPage() {
           Browser Fingerprint Checker
         </h1>
         <p className="text-muted-foreground max-w-3xl text-sm leading-6">
-          Your scan starts automatically. Inspect returned values, missing APIs,
-          and privacy signals. Change one setting and rescan to compare the
-          effect.
+          With JavaScript enabled, the scan starts on load. Change one setting,
+          choose Refresh Fingerprint and compare the two saved scans on this
+          device.
         </p>
-        <p className="text-muted-foreground max-w-3xl text-xs leading-5">
-          Runs in your browser. The WebRTC check contacts Google STUN servers.
-          Sanitized scan history stays on this device; population comparison is
-          optional.{' '}
+        <p className="text-muted-foreground max-w-3xl text-sm leading-6">
+          WebRTC contacts Google STUN servers. A separate request checks your
+          public IP. Scan history stays in this browser.{' '}
           <a
-            href="#privacy"
             className="text-primary underline underline-offset-4"
+            href="#privacy"
           >
             Data handling
           </a>
         </p>
+        <a
+          className="text-primary inline-block text-sm font-medium underline underline-offset-4"
+          href="#comparison-guide"
+        >
+          How to read the optional comparison
+        </a>
       </header>
       <CheckerSectionNav />
       <div className="container mx-auto max-w-7xl space-y-8 px-4 py-5 md:px-8 [&_.section-anchor]:scroll-mt-32">
         <section
           id="scan"
-          className="section-anchor"
+          className="live-only section-anchor"
           aria-label="Live browser report"
         >
           <CheckerApp />
@@ -97,6 +103,53 @@ export default function CheckerPage() {
             settings. It does not establish a more private or less trustworthy
             browser.
           </p>
+        </section>
+        <section
+          id="comparison-guide"
+          aria-labelledby="comparison-guide-title"
+          className="section-anchor max-w-3xl space-y-4 border-t pt-6"
+        >
+          <h2 id="comparison-guide-title" className="text-xl font-semibold">
+            How to read a population comparison
+          </h2>
+          <p className="border-primary bg-primary/5 rounded-r-lg border-l-4 px-4 py-3 text-sm leading-6">
+            {comparisonGuide.example}
+          </p>
+          <dl className="space-y-3 text-sm leading-6">
+            {[
+              ['Compare your own scans', comparisonGuide.local],
+              ['Compare with population', comparisonGuide.request],
+              ['What counts as a sample', comparisonGuide.sample],
+              ['Why a result may be hidden', comparisonGuide.limits],
+              ['If the comparison fails', comparisonGuide.recovery],
+              ['How SDK submission differs', comparisonGuide.sdk],
+            ].map(([label, text]) => (
+              <div key={label}>
+                <dt className="font-semibold">{label}</dt>
+                <dd className="text-muted-foreground">{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="text-muted-foreground text-sm leading-6">
+            {comparisonGuide.permission}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <a
+              className="text-primary underline underline-offset-4"
+              href="/checker.md"
+            >
+              Read in Markdown
+            </a>
+            <Link
+              className="text-primary underline underline-offset-4"
+              href="/docs#api"
+            >
+              SDK and API details
+            </Link>
+            <span className="text-muted-foreground">
+              Guide updated <time dateTime={GUIDE_DATE}>27 December 2026</time>
+            </span>
+          </div>
         </section>
         <section id="signals" className="section-anchor space-y-4">
           <h2 className="text-xl font-bold">What is checked</h2>
@@ -141,17 +194,17 @@ export default function CheckerPage() {
         >
           <h2 className="text-xl font-bold">Privacy &amp; recovery</h2>
           <p className="text-muted-foreground text-sm leading-7">
-            The full raw report is not uploaded by this checker. Optional
-            population comparison sends a Canvas hash, WebGL renderer, timezone,
-            font count, and screen tuple to the CreepJS API. Small comparison
-            buckets are suppressed. Comparison failure never prevents you from
-            using your local report.
+            The checker keeps the full report in this browser. A copied share
+            link includes the diagnostic ID and summary. Opening it starts a
+            separate scan in the recipient’s browser. The link cannot retrieve
+            the original report.
           </p>
           <p className="text-muted-foreground text-sm leading-7">
-            The last 50 sanitized scans are saved in this browser for
-            comparison. Use “Clear All” in scan history to remove them. When
-            storage is blocked, the current report remains usable. Clipboard and
-            download controls run only when activated.{' '}
+            When storage is available, this browser saves up to 50 scans. New
+            entries omit WebRTC addresses, device labels and group IDs. Use
+            “Clear All” in scan history to remove them. When storage is blocked,
+            the current report remains usable. Clipboard and download controls
+            run only when activated.{' '}
             <Link
               href="/privacy"
               className="text-primary underline underline-offset-4"

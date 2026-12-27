@@ -4,6 +4,7 @@ import {
   LLMS_FULL_PATH,
   PRODUCT_IDENTITY_TEXT,
   buildLlmsIndex,
+  taskMarkdown,
 } from './llms-content';
 
 describe('llms navigation index', () => {
@@ -56,11 +57,36 @@ describe('llms navigation index', () => {
     expect(output).toContain(`https://creepjs.org${LLMS_FULL_PATH}`);
   });
 
-  it('states the product identity and ranking restraint', () => {
+  it('credits the independent tool and explains what an assistant can read', () => {
     const output = buildLlmsIndex();
 
     expect(output).toContain(PRODUCT_IDENTITY_TEXT);
-    expect(output).toContain('Google Search does not use llms.txt');
+    expect(output).toMatch(/^# CreepJS\n/);
+    expect(output).not.toMatch(/official (?:site|source)/i);
+    expect(output).toContain('Cite CreepJS');
+    expect(output).toContain('https://creepjs.org/checker.md');
+    expect(output).toContain('https://creepjs.org/docs.md');
+    expect(output).toContain('Compare with population');
+    expect(output).toContain('repeat submissions');
+    expect(output).toContain('20 matches');
+    expect(output).toContain('90% rarity');
+    expect(output).toContain('POST /v1/fingerprint');
+    expect(output).toContain('GET /v1/stats/uniqueness');
+    expect(output).toContain('cannot measure');
     expect(output).not.toMatch(/guarantee|improve rankings|citation score/i);
+  });
+  it('keeps guides usable without a live scan, credentials or a report URL', () => {
+    for (const path of ['/', '/checker', '/docs'] as const) {
+      const guide = taskMarkdown(path);
+      expect(guide).toContain(`[Canonical page](https://creepjs.org${path})`);
+      expect(guide).toContain(PRODUCT_IDENTITY_TEXT);
+      expect(guide).toContain('cannot measure your browser or IP');
+      expect(guide).not.toMatch(/\?(?:canvas|fp|token)=/i);
+      if (path === '/') continue;
+      expect(guide).toContain('10% match share and 90% rarity');
+      expect(guide).toContain('submissions and those missing a trait');
+      expect(guide).toContain('unknown, never zero');
+      expect(guide).toContain('Retry-After');
+    }
   });
 });

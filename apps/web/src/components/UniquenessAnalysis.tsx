@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { comparisonGuide } from '@/lib/comparison-guide';
 import { LockKeyhole, Shield, Users } from 'lucide-react';
 import {
   Card,
@@ -40,7 +41,7 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
         </CardHeader>
         <CardContent className="space-y-4">
           <Progress
-            label="Anonymous uniqueness baseline sample progress"
+            label="Recorded API submissions toward the comparison threshold"
             value={progress.sampleCount}
             max={progress.threshold}
           />
@@ -74,9 +75,7 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
             API submission sample
           </CardTitle>
           <CardDescription>
-            The sample counts all recorded fingerprint API submissions over
-            time, including repeat submissions and those missing a trait. One
-            person can contribute more than once.
+            {comparisonGuide.sample}
             {estimates.length > 0 && (
               <>
                 {' '}
@@ -122,7 +121,7 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
                       {labelForBaselineComponent(estimate.component)}
                     </CardTitle>
                     <span className="text-primary text-sm font-bold">
-                      {rarityPercent}% rare
+                      {rarityPercent}% rarity
                     </span>
                   </div>
                 </CardHeader>
