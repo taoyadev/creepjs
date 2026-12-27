@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CopyButton } from '@/components/CopyButton';
 import { DocsSectionAnalytics } from '@/components/DocsSectionAnalytics';
+import { comparisonGuide } from '@/lib/comparison-guide';
 import { SITE_CONFIG } from '@/lib/metadata';
 
 function Example({ title, code }: { title: string; code: string }) {
@@ -83,11 +84,17 @@ export default function DocsPage() {
       />
       <header className="max-w-3xl space-y-2">
         <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
-          Documentation
+          Browser SDK and API documentation
         </h1>
         <p className="text-muted-foreground leading-7">
-          Run a browser check, integrate the SDK, or call the IP API. Start with
-          a working example, then check the data flow and error behavior.
+          Inspect a browser locally or submit a snapshot with the SDK. Reading
+          these examples runs no fingerprint check.{' '}
+          <a
+            className="text-primary underline underline-offset-4"
+            href="/docs.md"
+          >
+            Read in Markdown
+          </a>
         </p>
       </header>
       <nav aria-label="Documentation sections" className="flex flex-wrap gap-2">
@@ -162,7 +169,10 @@ export default function DocsPage() {
           after your own disclosure and consent requirements are satisfied.
           Browser tokens can be inspected by page scripts.
         </p>
-        <details className="rounded-xl border p-4">
+        <details
+          id="local-collection"
+          className="section-anchor rounded-xl border p-4"
+        >
           <summary className="cursor-pointer font-medium">
             Need a local report without an API submission?
           </summary>
@@ -224,9 +234,14 @@ export default function DocsPage() {
                   'Recalculated ID, data, coverage, timings. Maximum 128 KiB.',
                 ],
                 [
+                  'GET /v1/stats/uniqueness',
+                  'Optional checker lookup. No token. The URL carries the available comparison fields.',
+                  'Returns totalSamples, kAnonThreshold and estimates. Hidden counts and shares are null.',
+                ],
+                [
                   'GET /my-ip',
                   'No address or token needed.',
-                  'Your public IP, approximate location, and optional risk context.',
+                  'Public IP of the caller, approximate location and any available risk context.',
                 ],
                 [
                   'GET /v1/ip/public/:ip',
@@ -269,6 +284,25 @@ export default function DocsPage() {
           </Link>
           .
         </p>
+        <section
+          className="max-w-3xl space-y-2 text-sm leading-6"
+          id="comparison"
+        >
+          <h3 className="font-semibold">How the checker uses the API</h3>
+          <p>{comparisonGuide.request}</p>
+          <p>{comparisonGuide.sample}</p>
+          <p>
+            Each disclosed <code>rarity</code> field is the matching share. The
+            checker subtracts the matching percentage from 100%. Its average
+            uses only disclosed traits.{' '}
+            <Link
+              href="/checker#comparison-guide"
+              className="text-primary underline underline-offset-4"
+            >
+              See the worked example
+            </Link>
+          </p>
+        </section>
         <Example title="cURL · authenticated IP lookup" code={ipExample} />
         <details className="rounded-lg border p-4">
           <summary className="cursor-pointer font-medium">

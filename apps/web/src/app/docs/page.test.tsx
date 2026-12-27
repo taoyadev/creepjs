@@ -24,6 +24,10 @@ describe('/docs prerendered HTML', () => {
     expect(html).toContain('429');
     expect(html).toContain('npm package is not published yet');
     expect(html).toContain('cache: false');
+    expect(html).toContain('GET /v1/stats/uniqueness');
+    expect(html).toContain('Compare with population');
+    expect(html).toContain('href="/checker#comparison-guide"');
+    expect(html).toContain('href="/docs.md"');
     expect(html).not.toContain('role="tabpanel"');
     expect(html).not.toContain('All API requests require authentication');
   });

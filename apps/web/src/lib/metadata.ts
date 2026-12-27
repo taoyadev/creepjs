@@ -9,6 +9,7 @@
  */
 
 import type { Metadata } from 'next';
+import { GUIDE_DATE } from './comparison-guide';
 
 // Base URL from environment variable with fallback
 const SITE_URL = (
@@ -23,13 +24,12 @@ const API_URL = (
  */
 export const SITE_CONFIG = {
   name: 'CreepJS',
-  title: 'CreepJS - Browser Fingerprinting Platform',
+  title: 'CreepJS – Browser Fingerprint Checker and IP Risk',
   description:
-    'Educational, privacy-first browser fingerprinting platform. Test your digital privacy, detect tracking methods, and understand what websites see about your device.',
+    'Inspect the signals your browser exposes, compare local scans and understand public IP risk with this independent diagnostic.',
   url: SITE_URL,
   apiUrl: API_URL,
   ogImage: `${SITE_URL}/og-image.png`,
-  twitterHandle: '@creepjs',
   keywords: [
     'browser fingerprinting',
     'privacy',
@@ -79,7 +79,7 @@ const siteVerification: Metadata['verification'] =
 /**
  * Generate default metadata for a page
  *
- * @param title - Page title (will be appended with site name)
+ * @param title - Topic-first title for the current page
  * @param description - Page description for meta tags
  * @param path - Relative path from site root (e.g., '/checker')
  * @param ogImage - Custom Open Graph image URL (optional)
@@ -99,17 +99,25 @@ export function generateMetadata({
   ogImage?: string;
   noIndex?: boolean;
 }): Metadata {
-  const pageTitle = title || SITE_CONFIG.title;
-  const socialTitle = title
-    ? `${title} | ${SITE_CONFIG.name}`
-    : SITE_CONFIG.title;
+  const pageTitle =
+    path === '/' ? SITE_CONFIG.title : title || SITE_CONFIG.title;
+  const socialTitle =
+    path === '/docs' && title ? `${title} | ${SITE_CONFIG.name}` : pageTitle;
+  const markdown =
+    path === '/'
+      ? '/index.md'
+      : path === '/checker' || path === '/docs'
+        ? `${path}.md`
+        : path.startsWith('/fingerprint/')
+          ? `/content/fingerprints/${path.slice('/fingerprint/'.length)}.md`
+          : null;
   const pageDescription = description || SITE_CONFIG.description;
   const canonicalUrl = `${SITE_CONFIG.url}${path}`;
   const imageUrl = ogImage || SITE_CONFIG.ogImage;
 
   return {
     // Basic metadata
-    title: pageTitle,
+    title: path === '/' ? { absolute: pageTitle } : pageTitle,
     description: pageDescription,
     keywords: [...SITE_CONFIG.keywords],
     authors: [{ name: SITE_CONFIG.author.name, url: SITE_CONFIG.author.url }],
@@ -119,6 +127,9 @@ export function generateMetadata({
     // Canonical URL
     alternates: {
       canonical: canonicalUrl,
+      ...(markdown && {
+        types: { 'text/markdown': SITE_CONFIG.url + markdown },
+      }),
     },
 
     // Robots directives
@@ -163,8 +174,6 @@ export function generateMetadata({
     // Twitter Card
     twitter: {
       card: 'summary_large_image',
-      site: SITE_CONFIG.twitterHandle,
-      creator: SITE_CONFIG.twitterHandle,
       title: socialTitle,
       description: pageDescription,
       images: [imageUrl],
@@ -200,10 +209,7 @@ export const defaultMetadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
 
   // Basic metadata
-  title: {
-    default: SITE_CONFIG.title,
-    template: `%s | ${SITE_CONFIG.name}`,
-  },
+  title: SITE_CONFIG.title,
   description: SITE_CONFIG.description,
   keywords: [...SITE_CONFIG.keywords],
   authors: [{ name: SITE_CONFIG.author.name, url: SITE_CONFIG.author.url }],
@@ -246,8 +252,6 @@ export const defaultMetadata: Metadata = {
   // Twitter Card
   twitter: {
     card: 'summary_large_image',
-    site: SITE_CONFIG.twitterHandle,
-    creator: SITE_CONFIG.twitterHandle,
     title: SITE_CONFIG.title,
     description: SITE_CONFIG.description,
     images: [SITE_CONFIG.ogImage],
@@ -297,6 +301,7 @@ export const structuredData = {
   organization: () => ({
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${SITE_CONFIG.url}/#organization`,
     name: SITE_CONFIG.name,
     url: SITE_CONFIG.url,
     logo: `${SITE_CONFIG.url}/icon-512.png`,
@@ -310,6 +315,8 @@ export const structuredData = {
   website: () => ({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_CONFIG.url}/#website`,
+    publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
     name: SITE_CONFIG.name,
     url: SITE_CONFIG.url,
     description: SITE_CONFIG.description,
@@ -329,6 +336,9 @@ export const structuredData = {
   } = {}) => ({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${SITE_CONFIG.url}${path || '/'}#application`,
+    isPartOf: { '@id': `${SITE_CONFIG.url}/#website` },
+    publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
     name,
     url: `${SITE_CONFIG.url}${path}`,
     description,
@@ -385,14 +395,18 @@ export const structuredData = {
   }) => ({
     '@context': 'https://schema.org',
     '@type': 'WebPage',
+    '@id': `${SITE_CONFIG.url}${path}#webpage`,
+    publisher: { '@id': `${SITE_CONFIG.url}/#organization` },
+    ...((path === '/' || path === '/checker' || path === '/docs') && {
+      dateModified: GUIDE_DATE,
+    }),
+    ...((path === '/' || path === '/checker') && {
+      mainEntity: { '@id': `${SITE_CONFIG.url}${path}#application` },
+    }),
     name,
     description,
     url: `${SITE_CONFIG.url}${path}`,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: SITE_CONFIG.name,
-      url: SITE_CONFIG.url,
-    },
+    isPartOf: { '@id': `${SITE_CONFIG.url}/#website` },
   }),
 
   /**
@@ -412,11 +426,7 @@ export const structuredData = {
     name,
     description,
     url: `${SITE_CONFIG.url}${path}`,
-    isPartOf: {
-      '@type': 'WebSite',
-      name: SITE_CONFIG.name,
-      url: SITE_CONFIG.url,
-    },
+    isPartOf: { '@id': `${SITE_CONFIG.url}/#website` },
   }),
 
   /**
@@ -442,6 +452,7 @@ export const structuredData = {
     about: 'Browser fingerprinting',
     publisher: {
       '@type': 'Organization',
+      '@id': `${SITE_CONFIG.url}/#organization`,
       name: SITE_CONFIG.name,
       url: SITE_CONFIG.url,
       logo: `${SITE_CONFIG.url}/icon-512.png`,

@@ -3,9 +3,9 @@ import { SITE_CONFIG, generateMetadata, structuredData } from '@/lib/metadata';
 import { StructuredData } from '@/components/StructuredData';
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Documentation - API & Integration Guide',
+  title: 'Browser SDK and API Guide',
   description:
-    'Complete CreepJS documentation for developers. Learn how to integrate browser fingerprinting into your application with our RESTful API, JavaScript SDK, and comprehensive guides.',
+    'Choose between a local browser check, an optional comparison and an authenticated fingerprint submission. Read API limits, cache behavior and recovery steps.',
   path: '/docs',
 });
 

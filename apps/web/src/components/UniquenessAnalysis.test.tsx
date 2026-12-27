@@ -17,7 +17,7 @@ describe('UniquenessAnalysis', () => {
 
     expect(html).toContain('Baseline warming up (7/20)');
     expect(html).toContain('API submissions');
-    expect(html).not.toMatch(/\d+% rare/);
+    expect(html).not.toMatch(/\d+% rarity/);
     expect(html).not.toContain('Uniqueness Score');
   });
 
@@ -47,7 +47,7 @@ describe('UniquenessAnalysis', () => {
       />
     );
 
-    expect(html).toContain('90% rare');
+    expect(html).toContain('90% rarity');
     expect(html).toContain('20 matches in 200 API submissions');
     expect(html).toContain('repeat submissions');
     expect(html).toContain('missing a trait');

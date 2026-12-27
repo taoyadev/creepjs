@@ -7,7 +7,6 @@ import {
   INDEXABLE_ROUTES,
   IP_PROXY_PILOT_PATH,
   IP_PROXY_PILOT_ROUTE,
-  LAST_SEO_UPDATE,
   STATIC_SEO_ROUTES,
 } from './seo-routes';
 import { SITE_CONFIG } from './metadata';
@@ -51,7 +50,7 @@ describe('SEO route registry', () => {
     expect(IP_PROXY_PILOT_ROUTE.section).toBe('ip-lookup');
     expect(entries).toHaveLength(1);
     expect(entries[0]?.lastModified).toEqual(IP_PROXY_PILOT_ROUTE.lastModified);
-    expect(checker?.lastModified).toEqual(LAST_SEO_UPDATE);
+    expect(checker?.lastModified).toEqual(new Date('2026-12-27'));
   });
 
   it('keeps render assets crawlable in robots.txt', () => {

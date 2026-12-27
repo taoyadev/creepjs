@@ -3,9 +3,9 @@ import { SITE_CONFIG, generateMetadata, structuredData } from '@/lib/metadata';
 import { StructuredData } from '@/components/StructuredData';
 
 export const metadata: Metadata = generateMetadata({
-  title: 'Fingerprint Checker - Test Your Browser Privacy',
+  title: 'Browser Fingerprint Checker and Comparison Guide',
   description:
-    'Run a full browser fingerprint scan with 40+ collectors. Inspect what websites can infer about your device, and explore privacy risks with detailed breakdowns.',
+    'Compare local browser scans and learn how the optional API sample works, which traits leave your browser and why some counts stay hidden.',
   path: '/checker',
 });
 
@@ -18,6 +18,12 @@ export default function CheckerLayout({
     <>
       <StructuredData
         data={[
+          structuredData.webPage({
+            name: 'Browser Fingerprint Checker',
+            description:
+              'Compare scans on this device and interpret optional group frequencies.',
+            path: '/checker',
+          }),
           structuredData.webApplication({
             name: 'Fingerprint Checker',
             description:

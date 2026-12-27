@@ -61,7 +61,7 @@ describe('uniqueness baseline honesty', () => {
       availableComponents: 1,
     });
     expect(formatBaselineInsight(baseline(400).estimates.canvas, 20, 400)).toBe(
-      '95% rare in the anonymous population baseline'
+      '20 matches in 400 API submissions · 95% rarity'
     );
   });
 

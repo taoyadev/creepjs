@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { machineGuide } from './llms-content';
 import { FINGERPRINT_TECHNIQUES } from './seo-routes';
 
 export const SIGNAL_CONTENT_START = '<!-- llms-safe:start -->';
@@ -192,9 +193,11 @@ Markdown: https://creepjs.org/content/fingerprints/${technique.slug}.md
 ${content}`;
   }).join('\n\n');
 
-  return `# CreepJS Fingerprint Signal References
+  return `# CreepJS
 
-CreepJS.org is a privacy diagnostic and API. These references explain the live browser signals without population estimates, identity claims, fraud probabilities, ranking promises, or fabricated first-hand research.
+${machineGuide}
+
+## Fingerprint signal references
 
 ${signals}
 `;

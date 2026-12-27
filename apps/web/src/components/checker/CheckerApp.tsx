@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { comparisonGuide } from '@/lib/comparison-guide';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -295,6 +296,12 @@ export function CheckerApp() {
                 Inspect signals
               </a>
               <a
+                href="#population"
+                className="text-primary underline underline-offset-4"
+              >
+                Optional comparison
+              </a>
+              <a
                 href="#history"
                 className="text-primary underline underline-offset-4"
               >
@@ -353,17 +360,21 @@ export function CheckerApp() {
           onRetryIp={() => void ownIp.refresh()}
         />
         <section
-          className="space-y-3 rounded-xl border p-5"
+          id="population"
+          className="section-anchor space-y-3 rounded-xl border p-5"
           aria-labelledby="population-title"
         >
           <h2 id="population-title" className="text-lg font-semibold">
             Optional population comparison
           </h2>
           <p className="text-muted-foreground text-sm leading-6">
-            Compare a Canvas hash, WebGL renderer, timezone, font count, and
-            screen tuple with the CreepJS API. These values leave this browser
-            only when you request this comparison. Small groups remain
-            suppressed.
+            {comparisonGuide.request}{' '}
+            <a
+              className="text-primary underline underline-offset-4"
+              href="#comparison-guide"
+            >
+              See how matches are counted
+            </a>
           </p>
           {baselineStatus !== 'ready' && (
             <Button
@@ -381,8 +392,8 @@ export function CheckerApp() {
           )}
           {baselineStatus === 'error' && (
             <p role="alert" className="text-destructive text-sm">
-              Population context is unavailable. Your local report is complete
-              and remains usable.
+              No comparison is available. Your local report remains usable.
+              Check for missing traits or retry later.
             </p>
           )}
           {baselineStatus === 'loading' && (

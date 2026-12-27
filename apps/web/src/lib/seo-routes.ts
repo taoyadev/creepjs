@@ -1,3 +1,4 @@
+import { GUIDE_DATE } from './comparison-guide';
 import { DIRECTORY_LISTED } from './proxy-providers';
 import { SITE_CONFIG } from './metadata';
 
@@ -49,19 +50,20 @@ export const IP_PROXY_PILOT_ROUTE = {
 export const STATIC_SEO_ROUTES = [
   {
     path: '/',
-    title: 'Browser Fingerprint Checker & IP Risk Analysis',
+    title: SITE_CONFIG.title,
     description:
       'Run a privacy-first browser fingerprint check, inspect IP risk context, and learn what websites can infer about your device and network.',
     section: 'core',
     changeFrequency: 'weekly',
     priority: 1,
-    lastModified: new Date('2026-10-30'),
+    lastModified: new Date(GUIDE_DATE),
   },
   {
     path: '/checker',
+    lastModified: new Date(GUIDE_DATE),
     title: 'Fingerprint Checker',
     description:
-      'Test your browser privacy with a live fingerprint scan, collector coverage, and privacy leakage analysis.',
+      'Inspect local scans or interpret the optional comparison against recorded API submissions.',
     section: 'core',
     changeFrequency: 'weekly',
     priority: 0.95,
@@ -111,6 +113,7 @@ export const STATIC_SEO_ROUTES = [
     : []),
   {
     path: '/docs',
+    lastModified: new Date(GUIDE_DATE),
     title: 'Documentation',
     description:
       'Read the CreepJS API, SDK, collector, and integration documentation for privacy-first browser fingerprinting.',
