@@ -6,6 +6,17 @@
       "argv": ["git", "diff", "--quiet", "HEAD", "--"]
     },
     {
+      "name": "Check the release lockfile for high-severity advisories",
+      "argv": [
+        "openclaw-ops",
+        "exec",
+        "--project",
+        "creepjs-comparison",
+        "--cmd",
+        "pnpm audit --audit-level=high"
+      ]
+    },
+    {
       "name": "Verify the checker on the prepared release preview",
       "argv": [
         "openclaw-ops",
