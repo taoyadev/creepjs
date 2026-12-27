@@ -112,6 +112,20 @@ describe('CreepJS SDK', () => {
     vi.stubGlobal('__CREEPJS_CORE__', {
       collectFingerprint: vi.fn().mockResolvedValue({
         ...mockFingerprint,
+        collectors: {
+          media: {
+            status: 'success',
+            duration: 1,
+            value: {
+              devices: [{ label: 'private-label', groupId: 'private-group' }],
+            },
+          },
+          webrtc: {
+            status: 'success',
+            duration: 2,
+            value: { candidates: { local: ['private-candidate'] } },
+          },
+        },
         data: {
           ...mockFingerprint.data,
           webrtc: {
@@ -150,6 +164,19 @@ describe('CreepJS SDK', () => {
     }).getFingerprint();
     const [stored] = [...storage.values()];
 
+    if (!stored) throw new Error('Expected a cached result');
+    expect(stored.includes('private-')).toBe(false);
+    expect(fresh.collectors?.media?.value).toHaveProperty(
+      'devices.0.label',
+      'private-label'
+    );
+    const cached = await new CreepJS({
+      token: 'cfp_test_token',
+    }).getFingerprint();
+    expect(cached.cached).toBe(true);
+    expect(cached.collectors?.media?.duration).toBe(1);
+    expect(cached.collectors?.media?.value).toEqual(cached.data.media);
+    expect(cached.collectors?.webrtc?.value).toEqual(cached.data.webrtc);
     expect(fresh.data.webrtc?.candidates.public).toEqual(['203.0.113.7']);
     for (const secret of [
       '192.168.1.20',

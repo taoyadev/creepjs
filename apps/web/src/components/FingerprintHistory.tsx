@@ -90,9 +90,8 @@ export function FingerprintHistory({
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         const items = isUnknownArray(parsed) ? parsed : [];
-        // Re-scrub records saved before WebRTC addresses and device labels
-        // were dropped, so the next write leaves none behind.
-        historyArray = items.filter(isHistoryRecord).map(toStoredHistoryResult);
+        // Preserve older entries as saved. Only sanitize the new scan.
+        historyArray = items.filter(isHistoryRecord);
       }
 
       // Add current result with unique ID

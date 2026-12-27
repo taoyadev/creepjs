@@ -358,11 +358,20 @@ export class CreepJS {
 
     try {
       const stored = this.ensureCoverage(fingerprint);
-      const data = {
-        fingerprint: { ...stored, data: toStoredFingerprintData(stored.data) },
+      const data = toStoredFingerprintData(stored.data);
+      const collectors = stored.collectors && { ...stored.collectors };
+      // Reuse only the sanitized copy, even when the API omitted the primary value.
+      for (const key of ['webrtc', 'media'] as const) {
+        const summary = collectors?.[key];
+        if (collectors && summary?.value !== undefined) {
+          collectors[key] = { ...summary, value: data[key] };
+        }
+      }
+      const entry = {
+        fingerprint: { ...stored, data, collectors },
         expiry: Date.now() + this.config.cacheTtl * 1000,
       };
-      storage.setItem(this.cacheKey, JSON.stringify(data));
+      storage.setItem(this.cacheKey, JSON.stringify(entry));
     } catch (_error) {
       void _error;
     }

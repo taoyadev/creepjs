@@ -14,7 +14,7 @@ function baseline(totalSamples: number): BaselineResponse {
       canvas: {
         component: 'canvas',
         bucket: 'hash',
-        sampleSize: 1,
+        sampleSize: 20,
         rarity: 0.05,
         suppressed: false,
       },
@@ -23,6 +23,23 @@ function baseline(totalSamples: number): BaselineResponse {
 }
 
 describe('uniqueness baseline honesty', () => {
+  it('does not infer a rate from an absent share or count', () => {
+    const ready = baseline(400);
+    const valid = { ...ready.estimates.canvas!, sampleSize: 20 };
+    for (const estimate of [
+      { ...valid, rarity: null },
+      { ...valid, sampleSize: null },
+      { ...valid, rarity: Number.NaN },
+    ]) {
+      ready.estimates.canvas = estimate;
+      expect(formatBaselineInsight(estimate, 20, 400)).toBe(
+        'No estimate available for this trait'
+      );
+      expect(summarizeBaseline(ready)?.rarityPercent).toBeNull();
+    }
+    expect(formatBaselineInsight(undefined, 20, 400)).toBeNull();
+  });
+
   it('suppresses every rarity score while the baseline is warming', () => {
     expect(getBaselineProgress(baseline(19))).toEqual({
       sampleCount: 19,
@@ -39,11 +56,11 @@ describe('uniqueness baseline honesty', () => {
   });
 
   it('reveals a baseline-backed estimate only after the threshold', () => {
-    expect(summarizeBaseline(baseline(20))).toMatchObject({
+    expect(summarizeBaseline(baseline(400))).toMatchObject({
       rarityPercent: 95,
       availableComponents: 1,
     });
-    expect(formatBaselineInsight(baseline(20).estimates.canvas, 20, 20)).toBe(
+    expect(formatBaselineInsight(baseline(400).estimates.canvas, 20, 400)).toBe(
       '95% rare in the anonymous population baseline'
     );
   });

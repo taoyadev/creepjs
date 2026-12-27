@@ -25,5 +25,13 @@ describe('coverage interpretation', () => {
     expect(html).toContain('Avg per Attempted');
     expect(html).not.toContain('Baseline warming up');
     expect(html).not.toContain('0/20');
+    const missing = renderToStaticMarkup(
+      <ConfidenceDashboard
+        result={result}
+        baseline={{ totalSamples: 40, kAnonThreshold: 20, estimates: {} }}
+      />
+    );
+    expect(missing).not.toContain('Blended from 0');
+    expect(missing).toContain('No comparable traits were returned');
   });
 });
