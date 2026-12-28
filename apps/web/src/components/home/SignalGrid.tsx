@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { FINGERPRINT_TECHNIQUES } from '@/lib/seo-routes';
 
@@ -55,7 +54,7 @@ export function SignalGrid() {
               <ul className="divide-y">
                 {techniques.map((technique) => (
                   <li key={technique.slug}>
-                    <Link
+                    <a
                       href={`/fingerprint/${technique.slug}`}
                       className="hover:bg-muted/50 focus-visible:ring-ring group flex min-h-12 items-center justify-between gap-4 px-5 py-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
                       title={technique.description}
@@ -65,7 +64,7 @@ export function SignalGrid() {
                         className="text-muted-foreground h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>

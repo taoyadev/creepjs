@@ -29,7 +29,7 @@ export interface FingerprintScan {
   compareBaseline: () => Promise<void>;
 }
 
-export function useFingerprintScan(): FingerprintScan {
+export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
   const [fingerprint, setFingerprint] = useState<FingerprintResult | null>(
     null
   );
@@ -72,25 +72,27 @@ export function useFingerprintScan(): FingerprintScan {
       setFingerprint(result);
       setStatus('ready');
 
-      trackEvent('tool_run', {
-        tool: 'fingerprint_scan',
-        surface: 'checker',
-        outcome: 'success',
-      });
+      if (reportRun)
+        trackEvent('tool_run', {
+          tool: 'fingerprint_scan',
+          surface: 'checker',
+          outcome: 'success',
+        });
     } catch (scanError) {
       if (runId.current !== currentRun) return;
       console.error('Error collecting fingerprint:', scanError);
-      trackEvent('tool_run', {
-        tool: 'fingerprint_scan',
-        surface: 'checker',
-        outcome: 'error',
-      });
+      if (reportRun)
+        trackEvent('tool_run', {
+          tool: 'fingerprint_scan',
+          surface: 'checker',
+          outcome: 'error',
+        });
       setError(
         'Fingerprint collection failed. Your browser may block a required API.'
       );
       setStatus('error');
     }
-  }, []);
+  }, [reportRun]);
 
   const compareBaseline = useCallback(async () => {
     if (!fingerprint || status !== 'ready') return;

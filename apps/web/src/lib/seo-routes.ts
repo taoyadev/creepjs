@@ -1,3 +1,4 @@
+import { locales, localePath, sections } from './locales';
 import { GUIDE_DATE } from './comparison-guide';
 import { DIRECTORY_LISTED } from './proxy-providers';
 import { SITE_CONFIG } from './metadata';
@@ -542,6 +543,15 @@ export const FINGERPRINT_SEO_ROUTES = FINGERPRINT_TECHNIQUES.map(
 export const INDEXABLE_ROUTES = [
   ...STATIC_SEO_ROUTES,
   ...FINGERPRINT_SEO_ROUTES,
+  ...locales.flatMap((locale) =>
+    sections.map((section) => ({
+      ...STATIC_SEO_ROUTES.find(
+        (route) => route.path === localePath('en', section)
+      )!,
+      path: localePath(locale, section),
+      lastModified: new Date('2026-12-28'),
+    }))
+  ),
 ] as const satisfies readonly SeoRoute[];
 
 export const FEATURED_FINGERPRINT_SLUGS = [

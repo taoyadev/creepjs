@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import {
   ArrowRight,
   Globe2,
@@ -121,12 +120,10 @@ export function LiveIpCard() {
         )}
 
         <Button asChild variant="outline" className="w-full">
-          <Link
-            href={data?.ip ? `/ip?q=${encodeURIComponent(data.ip)}` : '/ip'}
-          >
+          <a href={data?.ip ? `/ip?q=${encodeURIComponent(data.ip)}` : '/ip'}>
             {data?.ip ? 'Open report for this IP' : 'Open IP risk checker'}
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </Button>
       </CardContent>
     </Card>

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Github, Mail } from 'lucide-react';
 import { FEATURED_FINGERPRINT_ROUTES } from '@/lib/seo-routes';
 
@@ -21,36 +20,36 @@ export function Footer() {
             <h3 className="text-sm font-semibold">Product</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link
+                <a
                   href="/checker"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Checker
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/docs"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Documentation
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/ip"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   IP Risk Checker
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/playground"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   API Playground
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -70,44 +69,44 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/docs#api"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   API Reference
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/guide/what-is-browser-fingerprinting"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Browser Fingerprinting Guide
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/fingerprint"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Fingerprint Signal Index
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/privacy"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Privacy Policy
-                </Link>
+                </a>
               </li>
               <li>
-                <Link
+                <a
                   href="/terms"
                   className="text-muted-foreground hover:text-foreground transition-colors"
                 >
                   Terms of Service
-                </Link>
+                </a>
               </li>
             </ul>
           </div>
@@ -118,12 +117,12 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               {FEATURED_FINGERPRINT_ROUTES.slice(0, 4).map((technique) => (
                 <li key={technique.slug}>
-                  <Link
+                  <a
                     href={`/fingerprint/${technique.slug}`}
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
                     {technique.name}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>

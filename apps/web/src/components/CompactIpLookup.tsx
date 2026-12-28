@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import Link from 'next/link';
 import {
   AlertCircle,
   ArrowRight,
@@ -360,7 +359,7 @@ export function CompactIpLookup() {
               )}
 
               <Button asChild className="w-full">
-                <Link
+                <a
                   href={`/ip?q=${encodeURIComponent(result.data.ip)}`}
                   onClick={() =>
                     trackEvent('button_clicked', {
@@ -371,7 +370,7 @@ export function CompactIpLookup() {
                 >
                   Open the full IP report
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
+                </a>
               </Button>
             </div>
           )}

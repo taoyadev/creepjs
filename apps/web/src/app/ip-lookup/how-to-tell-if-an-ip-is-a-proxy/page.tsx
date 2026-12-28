@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowRight, ExternalLink, TriangleAlert } from 'lucide-react';
 import { CompactIpLookup } from '@/components/CompactIpLookup';
 import { StructuredData } from '@/components/StructuredData';
@@ -66,15 +65,15 @@ export default function IpProxyPilotPage() {
             >
               <ol className="flex flex-wrap items-center gap-2">
                 <li>
-                  <Link href="/" className="hover:text-foreground">
+                  <a href="/" className="hover:text-foreground">
                     Home
-                  </Link>
+                  </a>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href="/ip" className="hover:text-foreground">
+                  <a href="/ip" className="hover:text-foreground">
                     IP Risk Checker
-                  </Link>
+                  </a>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li className="text-foreground" aria-current="page">
@@ -197,16 +196,16 @@ export default function IpProxyPilotPage() {
             </h2>
             <p className="text-muted-foreground leading-7">
               After interpreting your result, compare session behavior in the{' '}
-              <Link
+              <a
                 href="/guide/static-vs-rotating-proxies"
                 className="text-primary underline"
               >
                 static vs rotating proxy guide
-              </Link>
+              </a>
               . The{' '}
-              <Link href="/proxy-providers" className="text-primary underline">
+              <a href="/proxy-providers" className="text-primary underline">
                 partner directory
-              </Link>{' '}
+              </a>{' '}
               includes reviewed service information when available, with
               sources, limitations, and cooperation disclosure. Partnerships do
               not affect these diagnostic explanations.
@@ -227,13 +226,13 @@ export default function IpProxyPilotPage() {
                   evidence, share links, and batch tools.
                 </p>
               </div>
-              <Link
+              <a
                 href="/ip"
                 className="bg-background text-foreground hover:bg-background/90 inline-flex h-11 items-center justify-center rounded-md px-5 text-sm font-medium shadow-sm transition-colors"
               >
                 Open IP Risk Checker
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
+              </a>
             </div>
           </section>
         </article>

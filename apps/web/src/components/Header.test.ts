@@ -10,8 +10,9 @@ const source = readFileSync(
 describe('Header desktop navigation', () => {
   it('renders each item as one link styled as a button', () => {
     // A button inside a link is invalid markup and two tab stops per item.
-    expect(source).not.toMatch(/<Link\b[^>]*>\s*<Button\b/);
-    expect(source).toMatch(/<Button\b[^>]*\basChild\b[^>]*>\s*<Link\b/);
+    expect(source).not.toContain("from 'next/link'");
+    expect(source).not.toMatch(/<(?:Link|a)\b[^>]*>\s*<Button\b/);
+    expect(source).toMatch(/<Button\b[^>]*\basChild\b[^>]*>\s*<a\b/);
   });
 
   it('shares the item list with the mobile menu and marks the current page', () => {

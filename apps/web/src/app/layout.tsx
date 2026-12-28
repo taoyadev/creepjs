@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { PWARegister } from '@/components/PWARegister';
 import { Footer } from '@/components/Footer';
 import { DynamicHeader } from '@/components/DynamicHeader';
+import { EnglishFooter } from '@/components/localized/Navigation';
 import { ThemeScript } from '@/components/ThemeScript';
 import { SponsorRail } from '@/components/partners/SponsorRails';
 
@@ -71,7 +72,10 @@ export default function RootLayout({
                   server-rendered page shell mounted while client islands suspend. */}
               <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
                 <noscript>
-                  <p className="container mx-auto border-b px-4 py-3 text-sm">
+                  <p
+                    lang="en"
+                    className="container mx-auto border-b px-4 py-3 text-sm"
+                  >
                     Live checks, filters, and copy controls require JavaScript.
                     You can still read signal methods, documentation, and
                     policies.
@@ -84,7 +88,9 @@ export default function RootLayout({
             </div>
 
             {/* Global Footer - Loads First */}
-            <Footer />
+            <EnglishFooter>
+              <Footer />
+            </EnglishFooter>
           </div>
           {/* Toast notifications */}
           <Toaster position="top-right" expand={false} richColors closeButton />

@@ -53,6 +53,16 @@ branch=$(git branch --show-current)
 main_sha=$(github_read api "repos/$repo/git/ref/heads/main" --jq .object.sha)
 started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
+# Pages-only PRs do not start the API workflow. Keep both publishers for
+# dispatches, stale bases, and every change outside this narrow Web scope.
+if [[ "$target" == all && "$head_sha" != "$main_sha" ]] &&
+   git merge-base --is-ancestor "$main_sha" "$head_sha" &&
+   git diff --quiet "$main_sha" "$head_sha" -- . \
+     ':(exclude)apps/web/**' ':(exclude)docs/ENDGAME.md' ':(exclude)deploy-direct.sh' &&
+   [[ -n "$(git diff --name-only "$main_sha" "$head_sha" -- apps/web)" ]]; then
+  workflows=(deploy-web.yml)
+fi
+
 # Static verification is only valid for the checker stylesheet and its test.
 # Reject a stale or wider candidate before merging or dispatching anything.
 if [[ "$target" == checker-css ]]; then

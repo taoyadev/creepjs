@@ -10,7 +10,6 @@ import {
   Shield,
   Waypoints,
 } from 'lucide-react';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -73,7 +72,7 @@ export function MobileNav({ currentPage }: MobileNavProps) {
 
   React.useEffect(() => {
     const desktop = window.matchMedia(
-      DIRECTORY_LISTED ? '(min-width: 1280px)' : '(min-width: 768px)'
+      DIRECTORY_LISTED ? '(min-width: 1280px)' : '(min-width: 1024px)'
     );
     const closeAtDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) setOpen(false);
@@ -112,7 +111,7 @@ export function MobileNav({ currentPage }: MobileNavProps) {
                 variant={isActive ? 'default' : 'ghost'}
                 className="w-full justify-start"
               >
-                <Link
+                <a
                   href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
@@ -126,7 +125,7 @@ export function MobileNav({ currentPage }: MobileNavProps) {
                 >
                   <Icon aria-hidden="true" className="mr-2 h-4 w-4" />
                   {item.label}
-                </Link>
+                </a>
               </Button>
             );
           })}

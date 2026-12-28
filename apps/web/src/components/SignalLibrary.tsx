@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import type { FingerprintTechnique } from '@/lib/seo-routes';
@@ -176,7 +175,7 @@ export function SignalLibrary({
                 <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((item) => (
                     <li key={item.slug}>
-                      <Link
+                      <a
                         href={`/fingerprint/${item.slug}`}
                         onClick={flushUrl}
                         className="hover:bg-muted/50 block h-full space-y-2 rounded-lg border p-4"
@@ -187,7 +186,7 @@ export function SignalLibrary({
                         <p className="text-muted-foreground text-sm leading-6">
                           {item.description}
                         </p>
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>

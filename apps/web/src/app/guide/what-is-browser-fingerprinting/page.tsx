@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { StructuredData } from '@/components/StructuredData';
 import { LiveFingerprintTeaser } from '@/components/home/LiveFingerprintTeaser';
 import { generateMetadata, SITE_CONFIG, structuredData } from '@/lib/metadata';
@@ -98,7 +97,7 @@ export default function BrowserFingerprintingGuide() {
                 'Change a system motion preference and verify the value returned by the browser.',
               ],
             ].map(([href, title, detail]) => (
-              <Link
+              <a
                 key={href}
                 href={href}
                 className="hover:bg-muted/40 space-y-2 rounded-lg border p-4"
@@ -107,7 +106,7 @@ export default function BrowserFingerprintingGuide() {
                 <p className="text-muted-foreground text-sm leading-6">
                   {detail}
                 </p>
-              </Link>
+              </a>
             ))}
           </div>
         </section>
@@ -156,19 +155,16 @@ export default function BrowserFingerprintingGuide() {
           <p className="text-muted-foreground text-sm leading-7">
             A VPN changes network routing, while browser signals such as fonts
             and rendering may stay the same. Use the{' '}
-            <Link
-              href="/ip"
-              className="text-primary underline underline-offset-4"
-            >
+            <a href="/ip" className="text-primary underline underline-offset-4">
               IP tool
-            </Link>{' '}
+            </a>{' '}
             for network context and the{' '}
-            <Link
+            <a
               href="/checker"
               className="text-primary underline underline-offset-4"
             >
               browser checker
-            </Link>{' '}
+            </a>{' '}
             for local values. Keep privacy protections enabled when a check is
             unavailable.
           </p>
@@ -189,12 +185,12 @@ export default function BrowserFingerprintingGuide() {
             Population comparison is optional and sends only its disclosed
             comparison subset. IP lookups send the queried address to the API
             and its provider.{' '}
-            <Link
+            <a
               href="/privacy"
               className="text-primary underline underline-offset-4"
             >
               Review data handling and your choices
-            </Link>
+            </a>
             .
           </p>
         </section>
@@ -212,12 +208,12 @@ export default function BrowserFingerprintingGuide() {
             expected outcome. It does not require disabling a protection or
             granting media permissions.
           </p>
-          <Link
+          <a
             href="/fingerprint"
             className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
           >
             Find a signal’s method and limits
-          </Link>
+          </a>
         </section>
       </div>
     </>

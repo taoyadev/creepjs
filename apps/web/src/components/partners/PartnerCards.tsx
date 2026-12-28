@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { PartnerTracking } from './PartnerTracking';
@@ -104,12 +103,12 @@ function CompactCard({
           {provider.limitations[0]}
         </p>
         <OutboundAction provider={provider} placement={placement} />
-        <Link
+        <a
           href={`/proxy-providers#${provider.id}`}
           className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
         >
           Compare providers
-        </Link>
+        </a>
       </CardContent>
     </Card>
   );

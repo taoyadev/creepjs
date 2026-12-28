@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {
   PartnerCards,
   PartnerDisclosure,
@@ -103,24 +102,24 @@ export default function ProxyProvidersPage() {
           aria-label="Related proxy resources"
           className="flex flex-wrap gap-x-6 gap-y-2 text-sm"
         >
-          <Link
+          <a
             className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
             href="/guide/static-vs-rotating-proxies"
           >
             Static vs rotating proxies
-          </Link>
-          <Link
+          </a>
+          <a
             className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
             href="/ip"
           >
             Check an IP address
-          </Link>
-          <Link
+          </a>
+          <a
             className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
             href="/ip-lookup/how-to-tell-if-an-ip-is-a-proxy"
           >
             Interpret proxy signals
-          </Link>
+          </a>
         </nav>
       </div>
     </PartnerTrackingProvider>

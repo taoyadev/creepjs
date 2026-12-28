@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
@@ -170,12 +169,12 @@ export function IpBatchWorkspace() {
                 className="text-muted-foreground text-xs"
               >
                 Need a token?{' '}
-                <Link
+                <a
                   href="/playground"
                   className="text-foreground underline underline-offset-4"
                 >
                   Request one in the API playground
-                </Link>
+                </a>
                 . It is never saved or exported.
               </p>
             </div>

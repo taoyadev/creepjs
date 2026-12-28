@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import { LanguageMenu } from './localized/Navigation';
 import { Button } from '@/components/ui/button';
 import { DIRECTORY_LISTED } from '@/lib/proxy-providers';
 import { trackEvent } from '@/lib/analytics';
@@ -25,7 +25,7 @@ export function Header({ currentPage }: HeaderProps) {
       className="bg-background/95 sticky top-0 z-50 border-b backdrop-blur"
     >
       <div className="container mx-auto flex h-16 min-w-0 items-center justify-between px-4">
-        <Link
+        <a
           href="/"
           className="flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-xl font-bold md:text-2xl"
         >
@@ -53,7 +53,7 @@ export function Header({ currentPage }: HeaderProps) {
             <path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path>
           </svg>
           CreepJS
-        </Link>
+        </a>
 
         {/* Desktop Navigation. Each item is one link styled as a button: a
             button nested in a link was two tab stops and invalid markup. */}
@@ -61,7 +61,7 @@ export function Header({ currentPage }: HeaderProps) {
           className={
             DIRECTORY_LISTED
               ? 'hidden items-center gap-2 xl:flex'
-              : 'hidden items-center gap-2 md:flex'
+              : 'hidden items-center gap-2 lg:flex'
           }
         >
           {navItems.map((item) => {
@@ -74,7 +74,7 @@ export function Header({ currentPage }: HeaderProps) {
                 variant={isActive ? 'default' : 'ghost'}
                 size="sm"
               >
-                <Link
+                <a
                   href={item.href}
                   onClick={() => {
                     if (item.page === 'proxy-providers')
@@ -86,10 +86,11 @@ export function Header({ currentPage }: HeaderProps) {
                   aria-current={isActive ? 'page' : undefined}
                 >
                   {item.label}
-                </Link>
+                </a>
               </Button>
             );
           })}
+          <LanguageMenu />
           <ThemeToggle />
         </div>
 
@@ -98,9 +99,10 @@ export function Header({ currentPage }: HeaderProps) {
           className={
             DIRECTORY_LISTED
               ? 'flex items-center gap-2 xl:hidden'
-              : 'flex items-center gap-2 md:hidden'
+              : 'flex items-center gap-2 lg:hidden'
           }
         >
+          <LanguageMenu />
           <ThemeToggle />
           <MobileNav currentPage={currentPage} />
         </div>

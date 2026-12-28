@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { comparisonGuide, GUIDE_DATE } from '@/lib/comparison-guide';
 import { collectorManifest, type CollectorManifestEntry } from '@creepjs/core';
 import { CheckerApp } from '@/components/checker/CheckerApp';
@@ -140,12 +139,12 @@ export default function CheckerPage() {
             >
               Read in Markdown
             </a>
-            <Link
+            <a
               className="text-primary underline underline-offset-4"
               href="/docs#api"
             >
               SDK and API details
-            </Link>
+            </a>
             <span className="text-muted-foreground">
               Guide updated <time dateTime={GUIDE_DATE}>27 December 2026</time>
             </span>
@@ -168,12 +167,12 @@ export default function CheckerPage() {
               </div>
             ))}
           </dl>
-          <Link
+          <a
             href="/fingerprint"
             className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
           >
             Browse the signal library
-          </Link>
+          </a>
         </section>
         <section
           id="how-it-works"
@@ -205,12 +204,12 @@ export default function CheckerPage() {
             “Clear All” in scan history to remove them. When storage is blocked,
             the current report remains usable. Clipboard and download controls
             run only when activated.{' '}
-            <Link
+            <a
               href="/privacy"
               className="text-primary underline underline-offset-4"
             >
               Full privacy policy
-            </Link>
+            </a>
             .
           </p>
         </section>

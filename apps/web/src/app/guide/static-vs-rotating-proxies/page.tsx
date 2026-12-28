@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { PartnerCards } from '@/components/partners/PartnerCards';
 import { PartnerTrackingProvider } from '@/components/partners/PartnerTracking';
 import { StructuredData } from '@/components/StructuredData';
@@ -144,9 +143,9 @@ export default function ProxySelectionGuide() {
             </li>
             <li>
               Check the exit you actually use with the{' '}
-              <Link href="/ip" className="text-primary underline">
+              <a href="/ip" className="text-primary underline">
                 IP Risk Checker
-              </Link>
+              </a>
               . A classification is one provider’s observation, not a guarantee
               that a service will work.
             </li>
@@ -168,12 +167,12 @@ export default function ProxySelectionGuide() {
           <p className="text-muted-foreground text-sm leading-7">
             These are evaluation steps, not results of tests performed by
             CreepJS.org. For missing or conflicting evidence, read{' '}
-            <Link
+            <a
               href="/ip-lookup/how-to-tell-if-an-ip-is-a-proxy"
               className="text-primary underline"
             >
               how to interpret proxy signals
-            </Link>
+            </a>
             .
           </p>
         </section>
@@ -199,12 +198,12 @@ export default function ProxySelectionGuide() {
             . Our guidance is to inspect network and browser changes separately;
             buying a proxy is not a guaranteed privacy fix.
           </p>
-          <Link
+          <a
             href="/guide/what-is-browser-fingerprinting"
             className="text-primary inline-flex min-h-11 items-center underline"
           >
             Understand browser fingerprinting
-          </Link>
+          </a>
         </section>
         <section
           className="space-y-4 border-t pt-6"
@@ -215,9 +214,9 @@ export default function ProxySelectionGuide() {
           </h2>
           <p className="text-muted-foreground leading-7">
             The{' '}
-            <Link href="/proxy-providers" className="text-primary underline">
+            <a href="/proxy-providers" className="text-primary underline">
               proxy provider directory
-            </Link>{' '}
+            </a>{' '}
             lists reviewed partner information, sources, and limitations when
             available. We may earn a commission from qualifying purchases
             through disclosed partner links. Partnerships do not affect

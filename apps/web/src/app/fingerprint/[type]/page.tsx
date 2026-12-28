@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -112,13 +111,13 @@ export default async function FingerprintPage({
             aria-label="Breadcrumb"
             className="text-muted-foreground flex flex-wrap gap-2 text-sm"
           >
-            <Link href="/fingerprint" className="underline underline-offset-4">
+            <a href="/fingerprint" className="underline underline-offset-4">
               All signals
-            </Link>
+            </a>
             <span aria-hidden="true">/</span>
-            <Link href={categoryHref} className="underline underline-offset-4">
+            <a href={categoryHref} className="underline underline-offset-4">
               {technique.category}
-            </Link>
+            </a>
           </nav>
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
             {technique.name}
@@ -138,24 +137,24 @@ export default async function FingerprintPage({
               aria-label="Continue testing"
               className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
             >
-              <Link
+              <a
                 href="/checker"
                 className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
               >
                 Run the full checker
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/playground"
                 className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
               >
                 Test the API
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/docs"
                 className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
               >
                 Integration docs
-              </Link>
+              </a>
             </nav>
           </div>
           <article className="prose prose-sm prose-slate dark:prose-invert prose-headings:scroll-mt-24 prose-h2:mb-2 prose-h2:mt-5 prose-h2:text-base prose-p:leading-6 prose-a:break-words first:prose-h2:mt-0 min-w-0 max-w-none rounded-xl border p-5">
@@ -170,22 +169,22 @@ export default async function FingerprintPage({
           </h2>
           <div className="flex flex-wrap gap-3">
             {related.slice(0, 5).map((item) => (
-              <Link
+              <a
                 key={item.slug}
                 href={`/fingerprint/${item.slug}`}
                 className="text-primary inline-flex min-h-11 items-center rounded-md border px-3 text-sm"
               >
                 {item.name}
-              </Link>
+              </a>
             ))}
             {related.length > 5 && (
-              <Link
+              <a
                 href={categoryHref}
                 className="text-primary inline-flex min-h-11 items-center px-1 text-sm underline underline-offset-4"
               >
                 All {related.length + 1} {technique.category.toLowerCase()}{' '}
                 signals
-              </Link>
+              </a>
             )}
           </div>
         </nav>
