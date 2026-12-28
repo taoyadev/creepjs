@@ -1,0 +1,22 @@
+{
+  "": {
+    "title": "Browser fingerprint check",
+    "description": "Inspect a browser fingerprint and public IP risk. See which signals are available and compare local scans."
+  },
+  "checker": {
+    "title": "Browser Fingerprint Checker and Comparison Guide",
+    "description": "Review browser signals, compare two scans and learn how the optional population sample works."
+  },
+  "ip": {
+    "title": "IP Risk Checker",
+    "description": "Inspect network, location, proxy and VPN evidence for one address or run an authenticated batch lookup."
+  },
+  "fingerprint": {
+    "title": "Browser Fingerprint Signals",
+    "description": "Search the signal library, test individual browser features and understand their limits."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "description": "Learn which measurements stay on this device, what optional requests transmit, how long data is kept and how to remove saved scans."
+  }
+}

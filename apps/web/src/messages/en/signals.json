@@ -1,0 +1,267 @@
+{
+  "title": "Browser Fingerprint Signals",
+  "intro": "Find one of {total} signal checks. Inspect this browser’s values, compare a setting change, and understand what each result can and cannot tell you.",
+  "home": "Home",
+  "breadcrumb": "Fingerprint Signals",
+  "description": "Browse the full CreepJS library of browser fingerprinting signals, including canvas, WebGL, WebRTC, fonts, storage, hardware, accessibility, and privacy checks.",
+  "library": "Find a browser signal",
+  "search": "Find a signal",
+  "hint": "Try canvas, fonts, storage, or motion",
+  "category": "Category",
+  "all": "All categories",
+  "investigations": "Common investigations",
+  "shortcuts": {
+    "Graphics": "Check rendering",
+    "Accessibility": "Check display preferences",
+    "Network": "Check network exposure",
+    "Privacy": "Check privacy resistance"
+  },
+  "reset": "Clear filters",
+  "total": {
+    "one": "{count} signal",
+    "few": "{count} signals",
+    "many": "{count} signals",
+    "other": "{count} signals"
+  },
+  "count": "{visible} of {total}.",
+  "matching": "{visible} of {total} matching “{query}”.",
+  "open": "Open one to view its result and limits.",
+  "notice": "Details are in English. Some checks run when the page opens.",
+  "destination": "English",
+  "empty": "No signals match these filters",
+  "recover": "Try a browser API name, a broader term, or another category.",
+  "showAll": "Show all signals",
+  "group": "{category} signals",
+  "categories": {
+    "Graphics": "Graphics",
+    "Browser": "Browser",
+    "Hardware": "Hardware",
+    "System": "System",
+    "Audio": "Audio",
+    "Privacy": "Privacy",
+    "Accessibility": "Accessibility",
+    "Network": "Network"
+  },
+  "items": {
+    "canvas": {
+      "name": "Canvas Fingerprint",
+      "description": "Compare how the browser draws text and overlapping shapes on a 2D canvas."
+    },
+    "webgl": {
+      "name": "WebGL Fingerprint",
+      "description": "Inspect the WebGL vendor, renderer, version and graphics limits exposed by this browser."
+    },
+    "navigator": {
+      "name": "Navigator Information",
+      "description": "Browser navigator properties and user agent information. Analyze browser capabilities and settings."
+    },
+    "screen": {
+      "name": "Screen Information",
+      "description": "Screen resolution, color depth, and pixel ratio detection. Identify display characteristics."
+    },
+    "fonts": {
+      "name": "Font Detection",
+      "description": "Check which fonts the browser detects from a fixed list using text measurements."
+    },
+    "timezone": {
+      "name": "Timezone Information",
+      "description": "Timezone, locale, and internationalization settings. Detect regional and time settings."
+    },
+    "audio": {
+      "name": "Audio Fingerprint",
+      "description": "Compare a signature of the browser’s offline audio processing without recording sound."
+    },
+    "media-devices": {
+      "name": "Media Devices",
+      "description": "Enumeration of cameras, microphones, and speakers. Detect available media devices."
+    },
+    "emoji-rendering": {
+      "name": "Emoji Rendering",
+      "description": "Emoji rendering characteristics using DOM measurements. Test how emojis are displayed."
+    },
+    "speech-voices": {
+      "name": "Speech Synthesis Voices",
+      "description": "Available text-to-speech voices. Discover TTS capabilities and voices."
+    },
+    "svg-rendering": {
+      "name": "SVG Rendering",
+      "description": "SVG rendering characteristics. Test vector graphics rendering."
+    },
+    "math-precision": {
+      "name": "Math Precision",
+      "description": "JavaScript Math operation precision. Test floating-point arithmetic accuracy."
+    },
+    "css-styles": {
+      "name": "CSS Styles",
+      "description": "Computed CSS styles and system fonts. Analyze CSS implementation differences."
+    },
+    "text-metrics": {
+      "name": "Text Metrics",
+      "description": "Text measurement and rendering characteristics. Test text rendering engine."
+    },
+    "html-element": {
+      "name": "HTML Element Features",
+      "description": "HTML element prototype properties and methods. Detect DOM API features."
+    },
+    "console-errors": {
+      "name": "Console Errors",
+      "description": "Console error patterns and stack traces. Analyze JavaScript engine differences."
+    },
+    "dom-rect": {
+      "name": "DOM Rectangle",
+      "description": "DOM rectangle measurement precision. Test layout engine measurement."
+    },
+    "mime-types": {
+      "name": "MIME Types",
+      "description": "Browser-supported MIME types. Discover media format capabilities."
+    },
+    "anti-fingerprint": {
+      "name": "Anti-Fingerprinting Detection",
+      "description": "Inspect signs of resistance to fingerprinting. These checks can produce false positives."
+    },
+    "content-window": {
+      "name": "Content Window",
+      "description": "iframe contentWindow object characteristics. Test iframe API features."
+    },
+    "css-media": {
+      "name": "CSS Media Queries",
+      "description": "CSS media queries and system preferences detection. Test browser media query support."
+    },
+    "screen-frame": {
+      "name": "Screen Frame Detection",
+      "description": "Screen frame and taskbar detection revealing OS interface characteristics."
+    },
+    "screen-resolution": {
+      "name": "Screen Resolution",
+      "description": "Check the screen dimensions reported by this browser. Scaling and orientation can change the result."
+    },
+    "color-depth": {
+      "name": "Color Depth",
+      "description": "Check the color depth reported by the browser’s screen API."
+    },
+    "color-gamut": {
+      "name": "Color Gamut",
+      "description": "See which color gamut the browser reports through CSS media queries."
+    },
+    "hardware-concurrency": {
+      "name": "Hardware Concurrency",
+      "description": "Check how many logical processors the browser exposes to web pages."
+    },
+    "device-memory": {
+      "name": "Device Memory",
+      "description": "Read the browser’s approximate memory tier in gigabytes, when available."
+    },
+    "touch-support": {
+      "name": "Touch Support",
+      "description": "Touch input capability detection for device type identification."
+    },
+    "monochrome": {
+      "name": "Monochrome Display",
+      "description": "Monochrome display detection via media queries."
+    },
+    "hdr": {
+      "name": "HDR Support",
+      "description": "High Dynamic Range display capability detection."
+    },
+    "vendor": {
+      "name": "Browser Vendor",
+      "description": "Browser vendor string detection for browser identification."
+    },
+    "vendor-flavors": {
+      "name": "Vendor Flavors",
+      "description": "Browser vendor-specific feature detection."
+    },
+    "plugins": {
+      "name": "Browser Plugins",
+      "description": "Inspect the plugin names and MIME types the browser exposes."
+    },
+    "pdf-viewer": {
+      "name": "PDF Viewer Support",
+      "description": "Native PDF viewing capability detection."
+    },
+    "cookies-enabled": {
+      "name": "Cookies Enabled",
+      "description": "Cookie support detection for browser configuration."
+    },
+    "indexed-db": {
+      "name": "IndexedDB Support",
+      "description": "IndexedDB API availability detection."
+    },
+    "local-storage": {
+      "name": "Local Storage",
+      "description": "LocalStorage API availability detection."
+    },
+    "session-storage": {
+      "name": "Session Storage",
+      "description": "SessionStorage API availability detection."
+    },
+    "open-database": {
+      "name": "Open Database",
+      "description": "WebSQL/OpenDatabase API availability detection."
+    },
+    "languages": {
+      "name": "Language Preferences",
+      "description": "Inspect the preferred languages reported by this browser."
+    },
+    "platform": {
+      "name": "Platform Detection",
+      "description": "Operating system platform detection via Navigator API."
+    },
+    "date-time-locale": {
+      "name": "Date/Time Locale",
+      "description": "Date and time formatting preferences for locale detection."
+    },
+    "architecture": {
+      "name": "CPU Architecture",
+      "description": "Compare how JavaScript represents a NaN value in memory. This check cannot determine a CPU model."
+    },
+    "cpu-class": {
+      "name": "CPU Class",
+      "description": "Legacy CPU class detection for IE compatibility."
+    },
+    "os-cpu": {
+      "name": "OS CPU",
+      "description": "Operating system CPU information detection."
+    },
+    "reduced-motion": {
+      "name": "Reduced Motion",
+      "description": "Motion sensitivity preference detection for accessibility."
+    },
+    "reduced-transparency": {
+      "name": "Reduced Transparency",
+      "description": "Transparency preference detection for accessibility."
+    },
+    "inverted-colors": {
+      "name": "Inverted Colors",
+      "description": "Color inversion preference detection for accessibility."
+    },
+    "forced-colors": {
+      "name": "Forced Colors",
+      "description": "Check whether the browser reports a forced color palette, such as a Windows contrast theme."
+    },
+    "contrast": {
+      "name": "Contrast Preference",
+      "description": "Contrast preference detection for accessibility."
+    },
+    "font-preferences": {
+      "name": "Font Preferences",
+      "description": "Inspect the computed CSS font families for serif, sans-serif and monospace text."
+    },
+    "private-click-measurement": {
+      "name": "Private Click Measurement",
+      "description": "Check whether a link exposes a Private Click Measurement source identifier."
+    },
+    "webrtc": {
+      "name": "WebRTC Fingerprint",
+      "description": "WebRTC capabilities and IP leakage checks. Detect peer connection support and potential network exposure signals."
+    },
+    "service-worker": {
+      "name": "Service Worker Fingerprint",
+      "description": "Service Worker support and registration features. Detect offline capabilities and worker availability."
+    },
+    "lies": {
+      "name": "Lies Detection",
+      "description": "Inconsistency analysis across fingerprint components. Helps detect spoofing, privacy tools, and mismatched signals."
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "title": "Browser Fingerprint Checker",
+  "intro": "With JavaScript enabled, the scan starts on load. Change one setting, choose Refresh Fingerprint and compare the two scans on this device.",
+  "disclosure": "WebRTC contacts Google STUN servers, which see your IP. A separate public IP lookup is optional. Scan history stays in page memory until you enable saving.",
+  "data": "Data handling",
+  "guideLink": "How to read the optional comparison",
+  "live": "Live browser report",
+  "reportTitle": "What does the checker report?",
+  "report": "The ID summarizes this scan, not a person. Coverage counts collectors that returned data; unsupported and failed checks remain visible. Low coverage can reflect browser support or privacy settings. It does not establish a more private or less trustworthy browser.",
+  "guideTitle": "How to read a population comparison",
+  "guideLabels": {
+    "local": "Compare your own scans",
+    "request": "Compare with population",
+    "sample": "What counts as a sample",
+    "limits": "Why a result may be hidden",
+    "recovery": "If the comparison fails",
+    "sdk": "How SDK submission differs"
+  },
+  "guide": {
+    "local": "The checker scans the browser that opens it. To compare settings, change one setting, choose Refresh Fingerprint, then select two saved scans and choose Compare Selected. This uses local history and sends no population query.",
+    "request": "Choosing “Compare with population” sends the available Canvas hash, WebGL renderer, timezone, font count and screen dimensions with pixel ratio to the CreepJS API. These values travel in the request URL. You can skip this step and still use the local report.",
+    "sample": "The sample counts all recorded fingerprint API submissions over time. It includes repeat submissions and those missing a trait. Looking up a comparison does not add a sample.",
+    "example": "For example, 20 matches in 200 submissions give a 10% match share and 90% rarity. This describes one group in the sample. It cannot tell you how many people share your browser or whether you are unique.",
+    "limits": "The current threshold is 20. Below 20 total submissions the sample is warming up. Below 20 matches for a trait, its count and share are withheld. A missing or withheld estimate is unknown, never zero.",
+    "recovery": "If the comparison times out or returns no usable traits, the local report stays available. Inspect missing signals before retrying. For a 429 response, wait the number of seconds in the Retry-After header.",
+    "sdk": "The SDK and playground can send a full snapshot with a token. An SDK cache hit skips that submission. The checker’s optional lookup is separate from a full submission.",
+    "permission": "An assistant reading this guide cannot measure your browser or IP, run a scan on your device, or retrieve a private report from an ID. To interpret a result, use only the trait name, counts or status you choose to share."
+  },
+  "markdown": "Read in Markdown",
+  "docs": "SDK and API details",
+  "updated": "Guide updated",
+  "checked": "What is checked",
+  "inventory": "{checks} checks across {categories} categories. Use the signal library below to test one check on its own.",
+  "categories": {
+    "graphics": {
+      "label": "Graphics rendering",
+      "description": "Canvas, WebGL, SVG, text metrics, and CSS rendering."
+    },
+    "hardware": {
+      "label": "Device surface",
+      "description": "Screen, color, memory, CPU concurrency, and touch support."
+    },
+    "browser": {
+      "label": "Browser capabilities",
+      "description": "Navigator, storage, plugins, platform, and feature support."
+    },
+    "system": {
+      "label": "System context",
+      "description": "Fonts, locale, timezone, architecture, and math behavior."
+    },
+    "audio": {
+      "label": "Media and audio",
+      "description": "Audio processing, media devices, and speech voices."
+    },
+    "accessibility": {
+      "label": "Display preferences",
+      "description": "Contrast, reduced motion, forced colors, and related settings."
+    },
+    "privacy": {
+      "label": "Privacy resistance",
+      "description": "Anti-fingerprinting signals, blockers, and consistency checks."
+    },
+    "network": {
+      "label": "Network surface",
+      "description": "WebRTC, service workers, and network-exposed capabilities."
+    }
+  },
+  "browse": "Browse the signal library",
+  "methodTitle": "Method & limits",
+  "method": "Collectors read browser APIs, normalize values, and compute a diagnostic ID. Updates, fonts, displays, permissions, and settings can change that ID. Network checks can fail independently of local collection. Keep the actual fields and timing when comparing; a changed ID alone does not explain the cause.",
+  "privacyTitle": "Privacy & recovery",
+  "privacy": "The checker keeps the full report in this browser. A copied share link includes the diagnostic ID and summary. Opening it starts a separate scan in the recipient’s browser. The link cannot retrieve the original report.",
+  "historyNotice": "By default, history stays in page memory. “Enable saving” opens saved scans and saves the current and subsequent scans in this browser until you disable saving or leave the page. The browser keeps up to 50 saved scans. New entries omit WebRTC addresses, device labels and group IDs. Choose “Clear All” with saving enabled to remove them. If storage is blocked, the current report remains usable. Copying and downloading require your action.",
+  "policy": "Full privacy policy",
+  "nav": {
+    "name": "Checker sections",
+    "scan": "Live scan",
+    "trust": "Trust report",
+    "history": "Saved scans",
+    "what-does-the-checker-report": "Report",
+    "signals": "Signals",
+    "how-it-works": "Method",
+    "privacy": "Privacy"
+  },
+  "progress": {
+    "error": "Fingerprint collection failed. Your browser may block a required API.",
+    "retry": "Try again",
+    "title": "Collecting browser fingerprint",
+    "hint": "The scan runs locally and keeps the rest of this page available.",
+    "label": "Progress",
+    "bar": "Browser fingerprint collection progress"
+  },
+  "snapshot": {
+    "pending": "Your own scan is still running below.",
+    "error": "The current scan failed. Retry below to compare the IDs.",
+    "same": "Your current diagnostic ID matches this snapshot.",
+    "different": "Your current diagnostic ID differs from this snapshot.",
+    "label": "Shared fingerprint snapshot context",
+    "title": "Shared snapshot context",
+    "hint": "This link records a past diagnostic summary; it does not reproduce another browser or replace the live collection on this device.",
+    "coverage": "Shared coverage:",
+    "baseline": "Baseline samples:"
+  },
+  "panels": {
+    "loading": "Preparing fingerprint report",
+    "report": "Fingerprint report",
+    "dashboard": "Coverage Dashboard",
+    "network": "Network Trust Report",
+    "analysis": "Uniqueness Analysis",
+    "history": "Fingerprint History",
+    "export": "Export Report"
+  },
+  "summary": {
+    "id": "Fingerprint ID",
+    "scanning": "Scanning…",
+    "rerun": "Refresh Fingerprint",
+    "copyId": "Copy fingerprint ID",
+    "copiedId": "Fingerprint ID copied",
+    "copyLink": "Copy share link",
+    "copiedLink": "Snapshot link copied",
+    "coverage": "Coverage",
+    "returned": "Returned",
+    "failed": "Failed / unavailable",
+    "duration": "Collection time",
+    "shareNotice": "The share link includes the diagnostic ID and summary. It cannot retrieve the full report.",
+    "quality": "Coverage measures completion. It cannot establish uniqueness or trust. Local collection finished at {time}.",
+    "partial": "Some checks did not return data. Inspect unavailable and failed cards below. Browser support and privacy settings can limit what is returned.",
+    "refreshing": "Refreshing {current} / {total} · {collector}. The previous report stays available until the new scan finishes.",
+    "retained": "The previous report is still shown. Use Refresh Fingerprint to retry.",
+    "actions": "Report actions",
+    "inspect": "Inspect signals",
+    "optional": "Optional comparison",
+    "compare": "Compare local scans",
+    "export": "Export report"
+  },
+  "collectors": "Collector results",
+  "observed": "Observed browser signals",
+  "filter": "Filter collector results",
+  "inspectCoverage": "Inspect collection coverage",
+  "population": {
+    "title": "Optional population comparison",
+    "method": "See how matches are counted",
+    "loading": "Loading population context…",
+    "retry": "Retry population comparison",
+    "failed": "No comparison is available. Your local report remains usable. Check for missing traits or retry later.",
+    "timeout": "The comparison timed out. Your local report remains available. Retry later.",
+    "quota": "Comparison limit reached (429). Wait before retrying. Your local report remains available.",
+    "retryAfter": "Retry after {seconds} s.",
+    "missing": "No traits are available for comparison. Inspect unavailable checks or refresh the local scan.",
+    "invalid": "The comparison response was invalid. Your local report remains available. Retry later.",
+    "requesting": "Requesting the optional comparison…"
+  }
+}

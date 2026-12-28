@@ -1,0 +1,533 @@
+{
+  "sharedRegistry": "src/lib/locale-registry.json",
+  "policy": {
+    "states": ["missing", "draft", "reviewed", "live"],
+    "order": [
+      "signal-template",
+      "signals",
+      "docs",
+      "guides",
+      "developer-playground",
+      "discovery"
+    ],
+    "review": "Review methods, limits, controls and error states together. Preserve slugs, code samples, API identifiers and diagnostic values.",
+    "discovery": "Require a reviewed equivalent before publication. Only live translations may appear in language links, Markdown discovery, alternates or sitemaps.",
+    "authorization": "Legal and commercial content requires separate approval. This inventory does not enable routes."
+  },
+  "signalTemplate": {
+    "page": "src/app/fingerprint/[type]/page.tsx",
+    "playground": "src/app/fingerprint/[type]/FingerprintPlayground.tsx",
+    "review": "src/lib/fingerprint-markdown.ts",
+    "scope": "Each signal status covers the reviewed Markdown, page template and live check. Preserve the STUN disclosure and explicit start where required.",
+    "en": "live",
+    "zh": "missing",
+    "ru": "missing"
+  },
+  "signals": {
+    "/fingerprint/canvas": {
+      "markdown": "/content/fingerprints/canvas.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/webgl": {
+      "markdown": "/content/fingerprints/webgl.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/navigator": {
+      "markdown": "/content/fingerprints/navigator.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/screen": {
+      "markdown": "/content/fingerprints/screen.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/fonts": {
+      "markdown": "/content/fingerprints/fonts.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/timezone": {
+      "markdown": "/content/fingerprints/timezone.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/audio": {
+      "markdown": "/content/fingerprints/audio.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/media-devices": {
+      "markdown": "/content/fingerprints/media-devices.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/emoji-rendering": {
+      "markdown": "/content/fingerprints/emoji-rendering.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/speech-voices": {
+      "markdown": "/content/fingerprints/speech-voices.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/svg-rendering": {
+      "markdown": "/content/fingerprints/svg-rendering.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/math-precision": {
+      "markdown": "/content/fingerprints/math-precision.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/css-styles": {
+      "markdown": "/content/fingerprints/css-styles.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/text-metrics": {
+      "markdown": "/content/fingerprints/text-metrics.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/html-element": {
+      "markdown": "/content/fingerprints/html-element.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/console-errors": {
+      "markdown": "/content/fingerprints/console-errors.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/dom-rect": {
+      "markdown": "/content/fingerprints/dom-rect.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/mime-types": {
+      "markdown": "/content/fingerprints/mime-types.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/anti-fingerprint": {
+      "markdown": "/content/fingerprints/anti-fingerprint.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/content-window": {
+      "markdown": "/content/fingerprints/content-window.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/css-media": {
+      "markdown": "/content/fingerprints/css-media.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/screen-frame": {
+      "markdown": "/content/fingerprints/screen-frame.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/screen-resolution": {
+      "markdown": "/content/fingerprints/screen-resolution.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/color-depth": {
+      "markdown": "/content/fingerprints/color-depth.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/color-gamut": {
+      "markdown": "/content/fingerprints/color-gamut.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/hardware-concurrency": {
+      "markdown": "/content/fingerprints/hardware-concurrency.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/device-memory": {
+      "markdown": "/content/fingerprints/device-memory.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/touch-support": {
+      "markdown": "/content/fingerprints/touch-support.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/monochrome": {
+      "markdown": "/content/fingerprints/monochrome.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/hdr": {
+      "markdown": "/content/fingerprints/hdr.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/vendor": {
+      "markdown": "/content/fingerprints/vendor.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/vendor-flavors": {
+      "markdown": "/content/fingerprints/vendor-flavors.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/plugins": {
+      "markdown": "/content/fingerprints/plugins.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/pdf-viewer": {
+      "markdown": "/content/fingerprints/pdf-viewer.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/cookies-enabled": {
+      "markdown": "/content/fingerprints/cookies-enabled.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/indexed-db": {
+      "markdown": "/content/fingerprints/indexed-db.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/local-storage": {
+      "markdown": "/content/fingerprints/local-storage.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/session-storage": {
+      "markdown": "/content/fingerprints/session-storage.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/open-database": {
+      "markdown": "/content/fingerprints/open-database.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/languages": {
+      "markdown": "/content/fingerprints/languages.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/platform": {
+      "markdown": "/content/fingerprints/platform.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/date-time-locale": {
+      "markdown": "/content/fingerprints/date-time-locale.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/architecture": {
+      "markdown": "/content/fingerprints/architecture.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/cpu-class": {
+      "markdown": "/content/fingerprints/cpu-class.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/os-cpu": {
+      "markdown": "/content/fingerprints/os-cpu.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/reduced-motion": {
+      "markdown": "/content/fingerprints/reduced-motion.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/reduced-transparency": {
+      "markdown": "/content/fingerprints/reduced-transparency.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/inverted-colors": {
+      "markdown": "/content/fingerprints/inverted-colors.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/forced-colors": {
+      "markdown": "/content/fingerprints/forced-colors.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/contrast": {
+      "markdown": "/content/fingerprints/contrast.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/font-preferences": {
+      "markdown": "/content/fingerprints/font-preferences.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/private-click-measurement": {
+      "markdown": "/content/fingerprints/private-click-measurement.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/webrtc": {
+      "markdown": "/content/fingerprints/webrtc.md",
+      "playground": "explicit-stun",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/service-worker": {
+      "markdown": "/content/fingerprints/service-worker.md",
+      "playground": "automatic",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/fingerprint/lies": {
+      "markdown": "/content/fingerprints/lies.md",
+      "playground": "explicit-stun",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    }
+  },
+  "pages": {
+    "/docs": {
+      "source": "src/app/docs/page.tsx",
+      "kind": "docs",
+      "anchors": [
+        "quickstart",
+        "local-collection",
+        "api",
+        "comparison",
+        "collectors",
+        "faq",
+        "introduction"
+      ],
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/guide/what-is-browser-fingerprinting": {
+      "source": "src/app/guide/what-is-browser-fingerprinting/page.tsx",
+      "kind": "guides",
+      "component": "src/components/home/LiveFingerprintTeaser.tsx",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/ip-lookup/how-to-tell-if-an-ip-is-a-proxy": {
+      "source": "src/app/ip-lookup/how-to-tell-if-an-ip-is-a-proxy/page.tsx",
+      "kind": "guides",
+      "component": "src/components/CompactIpLookup.tsx",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/guide/static-vs-rotating-proxies": {
+      "source": "src/app/guide/static-vs-rotating-proxies/page.tsx",
+      "kind": "guides",
+      "approval": "commercial",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/playground": {
+      "source": "src/app/playground/page.tsx",
+      "kind": "developer-playground",
+      "component": "src/components/playground/PlaygroundApp.tsx",
+      "scope": "Token handling, explicit submission, code snippets, HTTP responses and recovery.",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/terms": {
+      "source": "src/app/terms/page.tsx",
+      "kind": "legal",
+      "approval": "legal",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/proxy-providers": {
+      "source": "src/app/proxy-providers/page.tsx",
+      "kind": "commercial",
+      "approval": "commercial",
+      "indexable": false,
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    }
+  },
+  "resources": {
+    "/index.md": {
+      "source": "src/app/index.md/route.ts",
+      "page": "/",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/checker.md": {
+      "source": "src/app/checker.md/route.ts",
+      "page": "/checker",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/docs.md": {
+      "source": "src/app/docs.md/route.ts",
+      "page": "/docs",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/llms.txt": {
+      "source": "src/app/llms.txt/route.ts",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "/llms-full.txt": {
+      "source": "src/app/llms-full.txt/route.ts",
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    }
+  },
+  "fallbackTemplates": {
+    "src/app/not-found.tsx": {
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "src/app/error.tsx": {
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    },
+    "src/app/global-error.tsx": {
+      "en": "live",
+      "zh": "missing",
+      "ru": "missing"
+    }
+  }
+}
