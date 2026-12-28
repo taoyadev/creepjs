@@ -10,8 +10,8 @@ target=${1:-all}
 case "$target" in
   all) workflows=(deploy-api.yml deploy-web.yml) ;;
   api) workflows=(deploy-api.yml) ;;
-  web) workflows=(deploy-web.yml) ;;
-  *) echo 'Usage: deploy-direct.sh [web|api|all]' >&2; exit 2 ;;
+  web|checker-css) workflows=(deploy-web.yml) ;;
+  *) echo 'Usage: deploy-direct.sh [web|api|all|checker-css]' >&2; exit 2 ;;
 esac
 
 github() {
@@ -52,6 +52,22 @@ head_sha=$(git rev-parse HEAD)
 branch=$(git branch --show-current)
 main_sha=$(github_read api "repos/$repo/git/ref/heads/main" --jq .object.sha)
 started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+# Static verification is only valid for the checker stylesheet and its test.
+# Reject a stale or wider candidate before merging or dispatching anything.
+if [[ "$target" == checker-css ]]; then
+  if ! git merge-base --is-ancestor "$main_sha" "$head_sha" ||
+     ! git diff --quiet "$main_sha" "$head_sha" -- . \
+       ':(exclude)apps/web/src/app/globals.css' \
+       ':(exclude)apps/web/src/app/globals.test.ts' \
+       ':(exclude).codex/release.json' \
+       ':(exclude)deploy-direct.sh' \
+       ':(exclude)scripts/checker-privacy-qa.cjs' ||
+     [[ "$(git diff --name-only "$main_sha" "$head_sha" -- apps/web/src/app/globals.css)" != apps/web/src/app/globals.css ]]; then
+    echo 'Expected a checker CSS-only PR. Select the normal release scope and checks for other changes.' >&2
+    exit 1
+  fi
+fi
 
 if [[ "$head_sha" != "$main_sha" ]]; then
   read -r pr_number pr_head pr_base pr_state < <(
