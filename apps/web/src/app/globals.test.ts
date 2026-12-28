@@ -88,3 +88,13 @@ describe.each([
     }
   });
 });
+
+it('keeps collector cards at their real height during section jumps', () => {
+  const rules = [...css.matchAll(/\.collector-grid\s*>\s*\*\s*\{([^}]*)\}/g)];
+  expect(rules.length).toBeGreaterThan(0);
+  for (const [, declarations] of rules) {
+    expect(declarations).not.toMatch(
+      /content-visibility:\s*auto|contain-intrinsic-size:/
+    );
+  }
+});

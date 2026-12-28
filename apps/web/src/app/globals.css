@@ -127,10 +127,9 @@
 }
 
 @layer utilities {
+  /* Placeholder heights move section targets during long anchor jumps. */
   .collector-grid > * {
     min-width: 0;
-    content-visibility: auto;
-    contain-intrinsic-size: auto 320px;
   }
   /* Offset in-page anchors below the sticky header. */
   .section-anchor {
