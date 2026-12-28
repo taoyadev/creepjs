@@ -1,3 +1,4 @@
+import { sponsorTaglines } from '@/messages/en/shell.json';
 import { ANALYTICS_SLUG_PATTERN } from '@creepjs/core/analytics-events';
 
 export const PARTNER_PLACEMENTS = [
@@ -62,7 +63,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     protocols: 'HTTP, HTTPS, SOCKS5 (residential)',
     sessionPolicy: 'Rotating residential IPs with configurable session control',
     priceFrom: 'Residential from $5/GB',
-    tagline: 'Web data infrastructure',
+    tagline: sponsorTaglines['bright-data'],
     iconPath: '/partners/bright-data.png',
     billing:
       'Residential: per GB, $8/GB pay as you go at list price; monthly plans from $499',
@@ -108,7 +109,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     sessionPolicy:
       'Residential: rotate by time or per request, or keep a sticky session; IPv4, IPv6 and ISP IPs are static',
     priceFrom: 'Residential from $1.45/GB',
-    tagline: 'Dedicated IPv4 and ISP proxies',
+    tagline: sponsorTaglines['proxy-seller'],
     iconPath: '/partners/proxy-seller.png',
     billing:
       'Residential: per GB, $3.50/GB test plan valid 30 days; static proxies per IP',
@@ -150,7 +151,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     sessionPolicy:
       'Residential: new IP per request, or a session ID with an optional time limit; idle sessions end after 60 minutes',
     priceFrom: 'Residential from $0.70/GB',
-    tagline: 'Budget residential from $0.70/GB',
+    tagline: sponsorTaglines.geonix,
     iconPath: '/partners/geonix.png',
     billing:
       'Residential: per GB, advertised from $0.70/GB; static proxies per IP',
@@ -192,7 +193,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     sessionPolicy:
       'Residential: instant IP change, auto-rotation every 1, 10 or 30 minutes, or sticky sessions up to 7 days',
     priceFrom: 'Residential from $1.75/GB',
-    tagline: 'Residential traffic never expires',
+    tagline: sponsorTaglines.iproyal,
     iconPath: '/partners/iproyal.svg',
     billing:
       'Residential: per GB, from $7/GB down to $1.75/GB in bulk; ISP and datacenter per IP',
@@ -235,7 +236,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     protocols: 'HTTP, HTTPS, SOCKS5',
     sessionPolicy: 'Residential: rotating or sticky sessions',
     priceFrom: 'Residential from $2/GB',
-    tagline: 'ZIP and ASN geo-targeting',
+    tagline: sponsorTaglines.decodo,
     iconPath: '/partners/decodo.png',
     billing:
       'Residential: per GB, $4/GB pay as you go; monthly plans from $3.75/GB (3 GB)',
@@ -276,7 +277,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     sessionPolicy:
       'Residential: keep the same IP across requests or rotate on every request',
     priceFrom: 'Residential from $0.85/GB',
-    tagline: 'Residential + mobile, one rate',
+    tagline: sponsorTaglines.soax,
     iconPath: '/partners/soax.svg',
     billing:
       'Residential and mobile share one per-GB rate: Tier 1 $5/GB (Sandbox, $0 plan) to $1.50/GB (Scale, $1,500/mo); $0.85/GB on Enterprise; excl. VAT',
@@ -317,7 +318,7 @@ export const PROXY_PROVIDERS: readonly ProxyProvider[] = [
     sessionPolicy:
       'Datacenter and static residential IPs are fixed; residential rotates',
     priceFrom: 'Residential from $1.40/GB',
-    tagline: '10 free proxies to start',
+    tagline: sponsorTaglines.webshare,
     iconPath: '/partners/webshare.png',
     billing:
       'Datacenter per proxy: 10 free, 100 for $2.99/mo; residential per GB, $3.50/GB for 1 GB down to $1.40/GB at 3 TB',
