@@ -1,5 +1,7 @@
 'use client';
 
+import { useMessages } from '@/lib/i18n';
+import en from '@/messages/en/shell.json';
 import { Eye, Mail, PanelLeft, Plus, Zap } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -25,9 +27,10 @@ export function AdvertiseSlot({
   openSpots: number;
   totalSpots: number;
 }) {
+  const t = useMessages('shell', en);
   const tiles = [
-    { icon: Eye, value: 'High-intent', label: 'People checking their IP' },
-    { icon: PanelLeft, value: 'Every page', label: 'Desktop sidebar slot' },
+    { icon: Eye, value: t.intent, label: t.intentLabel },
+    { icon: PanelLeft, value: t.every, label: t.everyLabel },
   ];
 
   return (
@@ -41,21 +44,19 @@ export function AdvertiseSlot({
       }}
     >
       <DialogTrigger
-        aria-label="Advertise here"
-        title="Advertise here"
+        aria-label={t.advertise}
+        title={t.advertise}
         className="text-muted-foreground hover:border-primary/50 hover:text-primary focus-visible:ring-ring grid min-h-[5.25rem] w-full place-items-center rounded-xl border-2 border-dashed transition-colors focus-visible:outline-none focus-visible:ring-2"
       >
         <Plus className="h-5 w-5" aria-hidden="true" />
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl gap-6 overflow-y-auto sm:p-8">
         <DialogHeader className="space-y-2 text-left">
-          <DialogTitle className="text-2xl">Advertise on CreepJS</DialogTitle>
-          <DialogDescription>
-            Put your product beside IP and browser fingerprint checks.
-          </DialogDescription>
+          <DialogTitle className="text-2xl">{t.adTitle}</DialogTitle>
+          <DialogDescription>{t.adText}</DialogDescription>
         </DialogHeader>
 
-        <ul className="grid grid-cols-3 gap-3">
+        <ul className="grid gap-3 sm:grid-cols-3">
           {tiles.map(({ icon: Icon, value, label }) => (
             <li
               key={value}
@@ -71,24 +72,22 @@ export function AdvertiseSlot({
             <span className="text-primary text-sm font-semibold tabular-nums">
               {openSpots}/{totalSpots}
             </span>
-            <span className="text-muted-foreground text-xs">Spots open</span>
+            <span className="text-muted-foreground text-xs">{t.openSpots}</span>
           </li>
         </ul>
 
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold">How it works</h3>
+          <h3 className="text-sm font-semibold">{t.how}</h3>
           <p className="text-muted-foreground text-sm leading-6">
-            Your logo, name, one line and a link sit in a fixed sidebar slot on
-            every desktop page. Sponsors never change IP or fingerprint results.
+            {t.placement}
           </p>
         </div>
 
         <div className="space-y-3">
           <p className="text-sm">
-            Email us for pricing and current traffic:{' '}
-            <span className="font-semibold">{CONTACT_EMAIL}</span>
+            {t.ask} <span className="font-semibold">{CONTACT_EMAIL}</span>
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <a
               href={MAILTO}
               onClick={() =>
@@ -103,13 +102,13 @@ export function AdvertiseSlot({
               })}
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
-              Email {CONTACT_EMAIL}
+              {t.write} {CONTACT_EMAIL}
             </a>
             <CopyButton
               value={CONTACT_EMAIL}
               variant="outline"
-              ariaLabel="Copy email address"
-              successMessage="Email address copied"
+              ariaLabel={t.copyMail}
+              successMessage={t.copiedMail}
             />
           </div>
         </div>

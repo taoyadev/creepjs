@@ -16,7 +16,7 @@ describe('CheckerApp rendering boundary', () => {
     );
 
     expect(source).toContain('<Suspense fallback={<ReportLoadingFallback />}>');
-    expect(source).toContain('aria-label="Preparing fingerprint report"');
+    expect(source).toContain('aria-label={panels.loading}');
     expect(source.indexOf('<Suspense')).toBeLessThan(
       source.indexOf('<ConfidenceDashboard')
     );

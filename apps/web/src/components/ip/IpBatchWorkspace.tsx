@@ -12,6 +12,9 @@ import {
   Play,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useMessages, useLocale } from '@/lib/i18n';
+import { interpolate, plural } from '@/lib/messages';
+import en from '@/messages/en/ip.json';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,6 +29,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ApiError, fetchJson } from '@/lib/api-client';
 import {
+  batchFailureReason,
+  IP_BATCH_MAX_ENTRIES,
   buildIpBatchCsv,
   parseIpBatchInput,
   validateIpBatchInput,
@@ -33,26 +38,46 @@ import {
 } from '@/lib/ip-batch';
 import { IpBatchResultsTable } from './IpBatchResultsTable';
 
-function requestErrorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) {
-    return error instanceof Error
-      ? error.message
-      : 'Unable to reach the CreepJS API.';
-  }
+function retryMessage(seconds: number, messages: typeof en, format: string) {
+  return interpolate(messages.batch.tryAgain, {
+    duration: plural(messages.errors.seconds, seconds, format),
+  });
+}
 
-  const resetIn =
-    typeof error.body === 'object' &&
-    error.body !== null &&
-    'resetIn' in error.body &&
-    typeof (error.body as { resetIn: unknown }).resetIn === 'number'
-      ? (error.body as { resetIn: number }).resetIn
+function requestErrorMessage(
+  error: unknown,
+  messages: typeof en,
+  format: string
+) {
+  if (!(error instanceof ApiError)) return messages.errors.network;
+  const { batch: t } = messages;
+  const body =
+    typeof error.body === 'object' && error.body !== null ? error.body : {};
+  const seconds =
+    'resetIn' in body && typeof body.resetIn === 'number'
+      ? body.resetIn
       : error.retryAfter;
-  return resetIn
-    ? `${error.message}. Try again in about ${resetIn} seconds.`
-    : error.message;
+  const explanation =
+    'abortedReason' in body
+      ? batchFailureReason(body.abortedReason, t.reasons)
+      : error.status === 401 || error.status === 403
+        ? t.invalidToken
+        : error.status === 400 || error.status === 413
+          ? t.invalidInput
+          : error.status === 429
+            ? t.limit
+            : error.status === 408
+              ? messages.errors.timeout
+              : messages.errors.unavailable;
+  return seconds != null
+    ? explanation + ' ' + retryMessage(seconds, messages, format)
+    : explanation;
 }
 
 export function IpBatchWorkspace() {
+  const messages = useMessages('ip', en);
+  const t = messages.batch;
+  const { format } = useLocale();
   const [token, setToken] = useState('');
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -63,8 +88,8 @@ export function IpBatchWorkspace() {
 
   const parsed = useMemo(() => parseIpBatchInput(input), [input]);
   const validationErrors = useMemo(
-    () => validateIpBatchInput(parsed, token.trim().length > 0),
-    [parsed, token]
+    () => validateIpBatchInput(parsed, token.trim().length > 0, t.validation),
+    [parsed, token, t.validation]
   );
 
   useEffect(() => {
@@ -94,9 +119,13 @@ export function IpBatchWorkspace() {
         },
         body: JSON.stringify({ ips: parsed.entries }),
       });
+      if (!Array.isArray(data?.results)) {
+        setError(messages.errors.unavailable);
+        return;
+      }
       setResponse(data);
     } catch (requestError) {
-      setError(requestErrorMessage(requestError));
+      setError(requestErrorMessage(requestError, messages, format));
     } finally {
       setLoading(false);
     }
@@ -115,7 +144,7 @@ export function IpBatchWorkspace() {
       .replace(/[:.]/gu, '-')}.csv`;
     anchor.click();
     URL.revokeObjectURL(blobUrl);
-    toast.success('CSV exported');
+    toast.success(t.csv);
   };
 
   return (
@@ -123,38 +152,30 @@ export function IpBatchWorkspace() {
       <div className="max-w-3xl space-y-3">
         <Badge variant="outline">
           <Layers3 className="h-4 w-4 text-blue-500" />
-          Token workspace
+          {t.badge}
         </Badge>
-        <h2 className="text-2xl font-semibold md:text-3xl">
-          Check an IP list in one batch
-        </h2>
-        <p className="text-muted-foreground leading-7">
-          Submit up to 50 IPv4 or IPv6 addresses. CreepJS reserves one daily
-          lookup unit per unique valid address, processes them serially, and
-          stops safely if the intelligence provider becomes unavailable.
-        </p>
+        <h2 className="text-2xl font-semibold md:text-3xl">{t.title}</h2>
+        <p className="text-muted-foreground leading-7">{t.intro}</p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="h-5 w-5 text-blue-500" />
-            Batch lookup
+            {t.lookup}
           </CardTitle>
-          <CardDescription>
-            Your token and address list stay in this tab&apos;s memory. They are
-            not added to the URL, browser storage, analytics, or server logs.
-          </CardDescription>
+          <CardDescription>{t.privacy}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-5">
             <div className="space-y-2">
               <label htmlFor="batch-api-token" className="text-sm font-medium">
-                API token
+                {t.token}
               </label>
               <Input
                 id="batch-api-token"
                 type="password"
+                disabled={loading}
                 value={token}
                 onChange={(event) => setToken(event.target.value)}
                 autoComplete="off"
@@ -168,23 +189,25 @@ export function IpBatchWorkspace() {
                 id="batch-token-help"
                 className="text-muted-foreground text-xs"
               >
-                Need a token?{' '}
+                {t.need}{' '}
                 <a
                   href="/playground"
+                  hrefLang="en"
                   className="text-foreground underline underline-offset-4"
                 >
-                  Request one in the API playground
-                </a>
-                . It is never saved or exported.
+                  {t.playground}
+                </a>{' '}
+                {t.never}
               </p>
             </div>
 
             <div className="space-y-2">
               <label htmlFor="batch-ip-list" className="text-sm font-medium">
-                IP addresses
+                {t.addresses}
               </label>
               <Textarea
                 id="batch-ip-list"
+                disabled={loading}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 className="min-h-40 font-mono"
@@ -194,22 +217,23 @@ export function IpBatchWorkspace() {
                 spellCheck={false}
                 aria-describedby="batch-input-help batch-input-count"
                 aria-invalid={
-                  parsed.entries.length > 50 ||
+                  parsed.entries.length > IP_BATCH_MAX_ENTRIES ||
                   parsed.oversizedEntries.length > 0
                 }
               />
               <div className="flex flex-wrap justify-between gap-2 text-xs">
                 <p id="batch-input-help" className="text-muted-foreground">
-                  Separate entries with commas, spaces, tabs, or new lines. IPv6
-                  colons remain intact.
+                  {t.help}
                 </p>
                 <p
                   id="batch-input-count"
                   className="text-muted-foreground tabular-nums"
                   aria-live="polite"
                 >
-                  {parsed.entries.length} entries · {parsed.uniqueCount} unique
-                  · maximum 50
+                  {interpolate(t.count, {
+                    count: parsed.entries.length,
+                    unique: parsed.uniqueCount,
+                  })}
                 </p>
               </div>
             </div>
@@ -218,7 +242,7 @@ export function IpBatchWorkspace() {
               (token.length > 0 || input.length > 0) && (
                 <Alert variant="warning">
                   <AlertCircle className="h-4 w-4" />
-                  <AlertTitle>Check the batch input</AlertTitle>
+                  <AlertTitle>{t.check}</AlertTitle>
                   <AlertDescription>
                     <ul className="mt-2 list-disc space-y-1 pl-5">
                       {validationErrors.map((message) => (
@@ -237,7 +261,7 @@ export function IpBatchWorkspace() {
                 className="outline-none"
               >
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Batch request failed</AlertTitle>
+                <AlertTitle>{t.error}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -245,6 +269,7 @@ export function IpBatchWorkspace() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button
                 type="submit"
+                className="whitespace-normal"
                 disabled={loading || validationErrors.length > 0}
               >
                 {loading ? (
@@ -252,7 +277,7 @@ export function IpBatchWorkspace() {
                 ) : (
                   <Play className="mr-2 h-4 w-4" />
                 )}
-                {loading ? 'Processing serially…' : 'Run batch lookup'}
+                {loading ? t.processing : t.run}
               </Button>
               <p
                 role="status"
@@ -261,8 +286,8 @@ export function IpBatchWorkspace() {
                 className="text-muted-foreground text-sm"
               >
                 {loading
-                  ? `Processing ${parsed.uniqueCount} unique addresses serially.`
-                  : 'No fake progress: results appear when the bounded request completes.'}
+                  ? interpolate(t.progress, { count: parsed.uniqueCount })
+                  : t.pending}
               </p>
             </div>
           </form>
@@ -279,32 +304,37 @@ export function IpBatchWorkspace() {
                 tabIndex={-1}
                 className="outline-none"
               >
-                Batch results
+                {t.results}
               </CardTitle>
               <CardDescription>
-                {response.successCount} succeeded · {response.failedCount}{' '}
-                failed · {response.skippedCount} skipped · {response.quotaCost}{' '}
-                lookup units reserved
+                {interpolate(t.summary, {
+                  success: response.successCount,
+                  failed: response.failedCount,
+                  skipped: response.skippedCount,
+                  reserved: response.quotaCost,
+                })}
               </CardDescription>
             </div>
-            <Button type="button" variant="outline" onClick={downloadCsv}>
+            <Button
+              type="button"
+              variant="outline"
+              className="whitespace-normal"
+              onClick={downloadCsv}
+            >
               <Download className="mr-2 h-4 w-4" />
-              Export safe CSV
+              {t.export}
             </Button>
           </CardHeader>
           <CardContent className="space-y-4">
             {response.aborted && (
               <Alert variant="warning">
                 <AlertCircle className="h-4 w-4" />
-                <AlertTitle>Partial result</AlertTitle>
+                <AlertTitle>{t.partial}</AlertTitle>
                 <AlertDescription>
-                  Processing stopped after a dependency failure (
-                  {response.abortedReason ?? 'provider unavailable'}). Completed
-                  and skipped rows remain explicit; retry later
-                  {response.retryAfter
-                    ? ` after about ${response.retryAfter} seconds`
-                    : ''}
-                  .
+                  {batchFailureReason(response.abortedReason, t.reasons)}{' '}
+                  {t.stopped}{' '}
+                  {response.retryAfter != null &&
+                    retryMessage(response.retryAfter, messages, format)}
                 </AlertDescription>
               </Alert>
             )}

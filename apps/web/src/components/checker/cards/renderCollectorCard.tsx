@@ -5,6 +5,7 @@ import {
   type FingerprintResult,
 } from '@creepjs/core';
 import type { ReactNode } from 'react';
+import type en from '@/messages/en/cards.json';
 import type { BaselineResponse } from '@/lib/uniqueness-baseline';
 import { renderAccessibilityCollectorCard } from './AccessibilityCards';
 import { renderGraphicsCollectorCard } from './GraphicsCards';
@@ -20,7 +21,9 @@ export const renderCollectorCard: Record<
   (
     key: string,
     fingerprint: FingerprintResult,
-    baseline: BaselineResponse | null
+    baseline: BaselineResponse | null,
+    messages?: typeof en,
+    format?: string
   ) => ReactNode
 > = {
   graphics: renderGraphicsCollectorCard,

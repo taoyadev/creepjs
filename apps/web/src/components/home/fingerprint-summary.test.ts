@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import ru from '@/messages/ru/home.json';
+import zh from '@/messages/zh/home.json';
 import type { FingerprintData, FingerprintResult } from '@creepjs/core';
 import {
   SIGNAL_ROWS,
+  signalRows,
   describeCoverage,
   describeRenderer,
   describeScanHeadline,
@@ -174,6 +177,48 @@ describe('SIGNAL_ROWS', () => {
       webrtc: 'Reveals 2 public IPs',
       consistency: '2 inconsistencies observed',
     });
+  });
+});
+
+describe('localized scan readings', () => {
+  it.each([
+    [0, '0 логических ядер'],
+    [1, '1 логическое ядро'],
+    [2, '2 логических ядра'],
+    [5, '5 логических ядер'],
+    [11, '11 логических ядер'],
+    [21, '21 логическое ядро'],
+  ] as Array<[number, string]>)(
+    'reports %i cores in Russian',
+    (hardwareConcurrency, expected) => {
+      const row = signalRows(ru, 'ru-RU').find(({ key }) => key === 'hardware');
+      expect(row?.read({ hardwareConcurrency })).toBe(expected);
+    }
+  );
+  it('keeps raw identifiers, missing values and zero distinct', () => {
+    const rows = signalRows(zh, 'zh-CN');
+    const readings = Object.fromEntries(
+      rows.map((row) => [
+        row.key,
+        row.read({
+          hardwareConcurrency: 0,
+          timezone: { timezone: 'Asia/Shanghai' },
+        } as FingerprintData),
+      ])
+    );
+    expect(readings.hardware).toBe('0 个逻辑核心');
+    expect(readings.timezone).toBe('Asia/Shanghai');
+    expect(readings.screen).toBeNull();
+    expect(formatDuration(1420, ru.summary, 'ru-RU')).toBe('1,4 с');
+    expect(
+      describeCoverage(
+        result({ successful: 55, failed: 2, skipped: 1 }),
+        zh.summary,
+        'zh-CN'
+      )
+    ).toBe(
+      '共 58 项检测，55 项返回了结果，用时 1.4 秒。失败 2 项，当前浏览器有 1 项不可用。'
+    );
   });
 });
 

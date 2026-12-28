@@ -1,6 +1,9 @@
 'use client';
 
 import React from 'react';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { useProgressLabel } from '@/lib/progress-label';
+import en from '@/messages/en/checker.json';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -22,14 +25,17 @@ export function ScanProgress({
   error,
   onRetry,
 }: ScanProgressProps) {
+  const { progress: t } = useMessages('checker', en);
+  const { format } = useLocale();
+  const currentCollector = useProgressLabel(progress.currentCollector);
   if (status === 'error') {
     return (
       <Card>
         <CardContent className="space-y-4 py-8 text-center">
           <div role="alert" className="text-destructive font-medium">
-            {error ?? 'Fingerprint collection failed.'}
+            {error ?? t.error}
           </div>
-          <Button onClick={onRetry}>Try again</Button>
+          <Button onClick={onRetry}>{t.retry}</Button>
         </CardContent>
       </Card>
     );
@@ -39,23 +45,20 @@ export function ScanProgress({
     <Card>
       <CardContent className="space-y-5 py-8">
         <div className="space-y-1">
-          <h2 className="text-xl font-semibold">
-            Collecting browser fingerprint
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            The scan runs locally and keeps the rest of this page available.
-          </p>
+          <h2 className="text-xl font-semibold">{t.title}</h2>
+          <p className="text-muted-foreground text-sm">{t.hint}</p>
         </div>
 
         <div className="space-y-2">
           <div className="flex justify-between gap-4 text-sm">
-            <span className="text-muted-foreground">Progress</span>
+            <span className="text-muted-foreground">{t.label}</span>
             <span className="font-medium">
-              {progress.current} / {progress.total}
+              {progress.current.toLocaleString(format)} /{' '}
+              {progress.total.toLocaleString(format)}
             </span>
           </div>
           <Progress
-            label="Browser fingerprint collection progress"
+            label={t.bar}
             value={progress.current}
             max={progress.total}
             className="h-3"
@@ -68,7 +71,7 @@ export function ScanProgress({
           aria-atomic="true"
           className="text-muted-foreground text-sm"
         >
-          {progress.currentCollector || 'Initializing scan'}
+          {currentCollector}
         </p>
       </CardContent>
     </Card>

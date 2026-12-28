@@ -1,4 +1,5 @@
-import { locales, localePath, sections } from './locales';
+import { translatedRoutes, localePath } from './locales';
+import signals from '@/messages/en/signals.json';
 import { GUIDE_DATE } from './comparison-guide';
 import { DIRECTORY_LISTED } from './proxy-providers';
 import { SITE_CONFIG } from './metadata';
@@ -165,361 +166,277 @@ export const STATIC_SEO_ROUTES = [
 export const FINGERPRINT_TECHNIQUES = [
   {
     slug: 'canvas',
-    name: 'Canvas Fingerprint',
-    description:
-      "Canvas rendering fingerprint based on how the browser draws graphics. Test your browser's unique canvas signature.",
+    ...signals.items.canvas,
     category: 'Graphics',
   },
   {
     slug: 'webgl',
-    name: 'WebGL Fingerprint',
-    description:
-      'WebGL GPU information and rendering capabilities. Detect your graphics card and WebGL implementation.',
+    ...signals.items.webgl,
     category: 'Graphics',
   },
   {
     slug: 'navigator',
-    name: 'Navigator Information',
-    description:
-      'Browser navigator properties and user agent information. Analyze browser capabilities and settings.',
+    ...signals.items.navigator,
     category: 'Browser',
   },
   {
     slug: 'screen',
-    name: 'Screen Information',
-    description:
-      'Screen resolution, color depth, and pixel ratio detection. Identify display characteristics.',
+    ...signals.items.screen,
     category: 'Hardware',
   },
   {
     slug: 'fonts',
-    name: 'Font Detection',
-    description:
-      'Installed system fonts detection. Discover which fonts are available on your system.',
+    ...signals.items.fonts,
     category: 'System',
   },
   {
     slug: 'timezone',
-    name: 'Timezone Information',
-    description:
-      'Timezone, locale, and internationalization settings. Detect regional and time settings.',
+    ...signals.items.timezone,
     category: 'System',
   },
   {
     slug: 'audio',
-    name: 'Audio Fingerprint',
-    description:
-      'Audio context fingerprint based on audio processing characteristics. Test audio hardware signature.',
+    ...signals.items.audio,
     category: 'Audio',
   },
   {
     slug: 'media-devices',
-    name: 'Media Devices',
-    description:
-      'Enumeration of cameras, microphones, and speakers. Detect available media devices.',
+    ...signals.items['media-devices'],
     category: 'Hardware',
   },
   {
     slug: 'emoji-rendering',
-    name: 'Emoji Rendering',
-    description:
-      'Emoji rendering characteristics using DOM measurements. Test how emojis are displayed.',
+    ...signals.items['emoji-rendering'],
     category: 'Graphics',
   },
   {
     slug: 'speech-voices',
-    name: 'Speech Synthesis Voices',
-    description:
-      'Available text-to-speech voices. Discover TTS capabilities and voices.',
+    ...signals.items['speech-voices'],
     category: 'Audio',
   },
   {
     slug: 'svg-rendering',
-    name: 'SVG Rendering',
-    description:
-      'SVG rendering characteristics. Test vector graphics rendering.',
+    ...signals.items['svg-rendering'],
     category: 'Graphics',
   },
   {
     slug: 'math-precision',
-    name: 'Math Precision',
-    description:
-      'JavaScript Math operation precision. Test floating-point arithmetic accuracy.',
+    ...signals.items['math-precision'],
     category: 'System',
   },
   {
     slug: 'css-styles',
-    name: 'CSS Styles',
-    description:
-      'Computed CSS styles and system fonts. Analyze CSS implementation differences.',
+    ...signals.items['css-styles'],
     category: 'Browser',
   },
   {
     slug: 'text-metrics',
-    name: 'Text Metrics',
-    description:
-      'Text measurement and rendering characteristics. Test text rendering engine.',
+    ...signals.items['text-metrics'],
     category: 'Graphics',
   },
   {
     slug: 'html-element',
-    name: 'HTML Element Features',
-    description:
-      'HTML element prototype properties and methods. Detect DOM API features.',
+    ...signals.items['html-element'],
     category: 'Browser',
   },
   {
     slug: 'console-errors',
-    name: 'Console Errors',
-    description:
-      'Console error patterns and stack traces. Analyze JavaScript engine differences.',
+    ...signals.items['console-errors'],
     category: 'System',
   },
   {
     slug: 'dom-rect',
-    name: 'DOM Rectangle',
-    description:
-      'DOM rectangle measurement precision. Test layout engine measurement.',
+    ...signals.items['dom-rect'],
     category: 'Browser',
   },
   {
     slug: 'mime-types',
-    name: 'MIME Types',
-    description:
-      'Browser-supported MIME types. Discover media format capabilities.',
+    ...signals.items['mime-types'],
     category: 'Browser',
   },
   {
     slug: 'anti-fingerprint',
-    name: 'Anti-Fingerprinting Detection',
-    description:
-      'Detection of privacy tools and browser modifications. Identify fingerprint resistance.',
+    ...signals.items['anti-fingerprint'],
     category: 'Privacy',
   },
   {
     slug: 'content-window',
-    name: 'Content Window',
-    description:
-      'iframe contentWindow object characteristics. Test iframe API features.',
+    ...signals.items['content-window'],
     category: 'Browser',
   },
   {
     slug: 'css-media',
-    name: 'CSS Media Queries',
-    description:
-      'CSS media queries and system preferences detection. Test browser media query support.',
+    ...signals.items['css-media'],
     category: 'Browser',
   },
   {
     slug: 'screen-frame',
-    name: 'Screen Frame Detection',
-    description:
-      'Screen frame and taskbar detection revealing OS interface characteristics.',
+    ...signals.items['screen-frame'],
     category: 'Hardware',
   },
   {
     slug: 'screen-resolution',
-    name: 'Screen Resolution',
-    description:
-      'Detailed screen resolution detection for device model inference.',
+    ...signals.items['screen-resolution'],
     category: 'Hardware',
   },
   {
     slug: 'color-depth',
-    name: 'Color Depth',
-    description:
-      'Display color depth detection for screen quality tier identification.',
+    ...signals.items['color-depth'],
     category: 'Hardware',
   },
   {
     slug: 'color-gamut',
-    name: 'Color Gamut',
-    description: 'Display color gamut detection for screen quality assessment.',
+    ...signals.items['color-gamut'],
     category: 'Hardware',
   },
   {
     slug: 'hardware-concurrency',
-    name: 'Hardware Concurrency',
-    description: 'CPU core count detection revealing device performance tier.',
+    ...signals.items['hardware-concurrency'],
     category: 'Hardware',
   },
   {
     slug: 'device-memory',
-    name: 'Device Memory',
-    description: 'Device RAM detection for hardware capability profiling.',
+    ...signals.items['device-memory'],
     category: 'Hardware',
   },
   {
     slug: 'touch-support',
-    name: 'Touch Support',
-    description:
-      'Touch input capability detection for device type identification.',
+    ...signals.items['touch-support'],
     category: 'Hardware',
   },
   {
     slug: 'monochrome',
-    name: 'Monochrome Display',
-    description: 'Monochrome display detection via media queries.',
+    ...signals.items.monochrome,
     category: 'Hardware',
   },
   {
     slug: 'hdr',
-    name: 'HDR Support',
-    description: 'High Dynamic Range display capability detection.',
+    ...signals.items.hdr,
     category: 'Hardware',
   },
   {
     slug: 'vendor',
-    name: 'Browser Vendor',
-    description: 'Browser vendor string detection for browser identification.',
+    ...signals.items.vendor,
     category: 'Browser',
   },
   {
     slug: 'vendor-flavors',
-    name: 'Vendor Flavors',
-    description: 'Browser vendor-specific feature detection.',
+    ...signals.items['vendor-flavors'],
     category: 'Browser',
   },
   {
     slug: 'plugins',
-    name: 'Browser Plugins',
-    description:
-      'Installed browser plugins enumeration for software profiling.',
+    ...signals.items.plugins,
     category: 'Browser',
   },
   {
     slug: 'pdf-viewer',
-    name: 'PDF Viewer Support',
-    description: 'Native PDF viewing capability detection.',
+    ...signals.items['pdf-viewer'],
     category: 'Browser',
   },
   {
     slug: 'cookies-enabled',
-    name: 'Cookies Enabled',
-    description: 'Cookie support detection for browser configuration.',
+    ...signals.items['cookies-enabled'],
     category: 'Browser',
   },
   {
     slug: 'indexed-db',
-    name: 'IndexedDB Support',
-    description: 'IndexedDB API availability detection.',
+    ...signals.items['indexed-db'],
     category: 'Browser',
   },
   {
     slug: 'local-storage',
-    name: 'Local Storage',
-    description: 'LocalStorage API availability detection.',
+    ...signals.items['local-storage'],
     category: 'Browser',
   },
   {
     slug: 'session-storage',
-    name: 'Session Storage',
-    description: 'SessionStorage API availability detection.',
+    ...signals.items['session-storage'],
     category: 'Browser',
   },
   {
     slug: 'open-database',
-    name: 'Open Database',
-    description: 'WebSQL/OpenDatabase API availability detection.',
+    ...signals.items['open-database'],
     category: 'Browser',
   },
   {
     slug: 'languages',
-    name: 'Language Preferences',
-    description: 'Browser language preferences revealing user demographics.',
+    ...signals.items.languages,
     category: 'System',
   },
   {
     slug: 'platform',
-    name: 'Platform Detection',
-    description: 'Operating system platform detection via Navigator API.',
+    ...signals.items.platform,
     category: 'System',
   },
   {
     slug: 'date-time-locale',
-    name: 'Date/Time Locale',
-    description: 'Date and time formatting preferences for locale detection.',
+    ...signals.items['date-time-locale'],
     category: 'System',
   },
   {
     slug: 'architecture',
-    name: 'CPU Architecture',
-    description: 'CPU architecture detection via Navigator API.',
+    ...signals.items.architecture,
     category: 'System',
   },
   {
     slug: 'cpu-class',
-    name: 'CPU Class',
-    description: 'Legacy CPU class detection for IE compatibility.',
+    ...signals.items['cpu-class'],
     category: 'System',
   },
   {
     slug: 'os-cpu',
-    name: 'OS CPU',
-    description: 'Operating system CPU information detection.',
+    ...signals.items['os-cpu'],
     category: 'System',
   },
   {
     slug: 'reduced-motion',
-    name: 'Reduced Motion',
-    description: 'Motion sensitivity preference detection for accessibility.',
+    ...signals.items['reduced-motion'],
     category: 'Accessibility',
   },
   {
     slug: 'reduced-transparency',
-    name: 'Reduced Transparency',
-    description: 'Transparency preference detection for accessibility.',
+    ...signals.items['reduced-transparency'],
     category: 'Accessibility',
   },
   {
     slug: 'inverted-colors',
-    name: 'Inverted Colors',
-    description: 'Color inversion preference detection for accessibility.',
+    ...signals.items['inverted-colors'],
     category: 'Accessibility',
   },
   {
     slug: 'forced-colors',
-    name: 'Forced Colors',
-    description: 'Windows High Contrast mode detection.',
+    ...signals.items['forced-colors'],
     category: 'Accessibility',
   },
   {
     slug: 'contrast',
-    name: 'Contrast Preference',
-    description: 'Contrast preference detection for accessibility.',
+    ...signals.items.contrast,
     category: 'Accessibility',
   },
   {
     slug: 'font-preferences',
-    name: 'Font Preferences',
-    description: 'System font preferences detection for OS identification.',
+    ...signals.items['font-preferences'],
     category: 'System',
   },
   {
     slug: 'private-click-measurement',
-    name: 'Private Click Measurement',
-    description: 'Apple PCM API support detection indicating Safari browser.',
+    ...signals.items['private-click-measurement'],
     category: 'Privacy',
   },
   {
     slug: 'webrtc',
-    name: 'WebRTC Fingerprint',
-    description:
-      'WebRTC capabilities and IP leakage checks. Detect peer connection support and potential network exposure signals.',
+    ...signals.items.webrtc,
     category: 'Network',
   },
   {
     slug: 'service-worker',
-    name: 'Service Worker Fingerprint',
-    description:
-      'Service Worker support and registration features. Detect offline capabilities and worker availability.',
+    ...signals.items['service-worker'],
     category: 'Network',
   },
   {
     slug: 'lies',
-    name: 'Lies Detection',
-    description:
-      'Inconsistency analysis across fingerprint components. Helps detect spoofing, privacy tools, and mismatched signals.',
+    ...signals.items.lies,
     category: 'Privacy',
   },
 ] as const satisfies readonly FingerprintTechnique[];
@@ -543,15 +460,13 @@ export const FINGERPRINT_SEO_ROUTES = FINGERPRINT_TECHNIQUES.map(
 export const INDEXABLE_ROUTES = [
   ...STATIC_SEO_ROUTES,
   ...FINGERPRINT_SEO_ROUTES,
-  ...locales.flatMap((locale) =>
-    sections.map((section) => ({
-      ...STATIC_SEO_ROUTES.find(
-        (route) => route.path === localePath('en', section)
-      )!,
-      path: localePath(locale, section),
-      lastModified: new Date('2026-12-28'),
-    }))
-  ),
+  ...translatedRoutes.map(({ locale, section }) => ({
+    ...STATIC_SEO_ROUTES.find(
+      (route) => route.path === localePath('en', section)
+    )!,
+    path: localePath(locale, section),
+    lastModified: new Date('2026-12-28'),
+  })),
 ] as const satisfies readonly SeoRoute[];
 
 export const FEATURED_FINGERPRINT_SLUGS = [

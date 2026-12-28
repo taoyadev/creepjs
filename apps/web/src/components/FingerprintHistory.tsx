@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -21,13 +21,17 @@ import {
 import { FingerprintComparison } from '@/components/FingerprintComparison';
 import { toast } from 'sonner';
 import { toStoredHistoryResult } from '@/lib/fingerprint-history';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
+import en from '@/messages/en/history.json';
 
 interface FingerprintHistoryProps {
+  onHistoryChange?: (history: readonly HistoryRecord[]) => void;
   currentResult: FingerprintResult;
   onCompare?: (selectedIds: string[]) => void;
 }
 
-interface HistoryRecord extends FingerprintResult {
+export interface HistoryRecord extends FingerprintResult {
   id: string;
 }
 
@@ -40,169 +44,178 @@ function isHistoryRecord(value: unknown): value is HistoryRecord {
     typeof record.timestamp === 'number' &&
     typeof record.confidence === 'number' &&
     typeof record.data === 'object' &&
-    record.data !== null
+    record.data !== null &&
+    typeof record.timings === 'object' &&
+    record.timings !== null
   );
 }
 
-function isUnknownArray(value: unknown): value is unknown[] {
-  return Array.isArray(value);
+const historyKey = 'creepjs_history';
+
+function readHistory(): HistoryRecord[] {
+  const value = localStorage.getItem(historyKey);
+  if (value === null) return [];
+  const parsed: unknown = JSON.parse(value);
+  if (!Array.isArray(parsed) || !parsed.every(isHistoryRecord)) {
+    // Never overwrite an unrecognized or damaged store.
+    throw new Error('Invalid history');
+  }
+  return parsed;
+}
+
+export function historyRecord(result: FingerprintResult): HistoryRecord {
+  return {
+    ...toStoredHistoryResult(result),
+    id: `${result.fingerprintId}-${result.timestamp}`,
+  };
+}
+
+// Both lists have a limit of 50. Displaying them together must not hide
+// a saved entry from history export when there are also temporary scans.
+function recentFirst(records: readonly HistoryRecord[]): HistoryRecord[] {
+  return [
+    ...new Map(records.map((record) => [record.id, record])).values(),
+  ].sort((a, b) => b.timestamp - a.timestamp);
+}
+
+export function newestScans(
+  records: readonly HistoryRecord[]
+): HistoryRecord[] {
+  return recentFirst(records).slice(0, 50);
+}
+
+// Keep the original IDs and stored order (oldest first). Prior in-memory scans
+// are never an input to this operation.
+function saveScan(current: HistoryRecord): HistoryRecord[] {
+  const saved = readHistory();
+  if (
+    saved.some(
+      (record) =>
+        record.fingerprintId === current.fingerprintId &&
+        record.timestamp === current.timestamp
+    )
+  )
+    return saved;
+  const updated = [...saved, current]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .slice(-50);
+  localStorage.setItem(historyKey, JSON.stringify(updated));
+  return updated;
 }
 
 export function FingerprintHistory({
   currentResult,
   onCompare,
+  onHistoryChange,
 }: FingerprintHistoryProps) {
-  const [history, setHistory] = useState<HistoryRecord[]>([]);
-  const [storageError, setStorageError] = useState<string | null>(null);
-  const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-  const [comparing, setComparing] = useState(false);
-  const [comparisonFingerprints, setComparisonFingerprints] = useState<
-    [FingerprintResult, FingerprintResult] | null
-  >(null);
+  const { format } = useLocale();
+  const t = useMessages('history', en);
+  const percent = new Intl.NumberFormat(format, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const current = useMemo(() => historyRecord(currentResult), [currentResult]);
+  const [session, setSession] = useState<HistoryRecord[]>([current]);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<HistoryRecord[]>([]);
+  const [storageError, setStorageError] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [pair, setPair] = useState<string[]>([]);
+  const comparison = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const history = useMemo(
+    () => recentFirst([...saved, ...session]),
+    [saved, session]
+  );
+  const selected = selection.filter((id) =>
+    history.some((record) => record.id === id)
+  );
+  const [older, newer] = pair.map((id) =>
+    history.find((record) => record.id === id)
+  );
 
   useEffect(() => {
-    loadHistory();
-    saveCurrentToHistory();
-  }, [currentResult]);
-
-  const loadHistory = () => {
+    setSession((prev) => newestScans([...prev, current]));
+  }, [current]);
+  useEffect(() => {
+    if (!saving) return;
     try {
-      const stored = localStorage.getItem('creepjs_history');
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        const items = isUnknownArray(parsed) ? parsed : [];
-        const records = items.filter(isHistoryRecord);
-        // Sort by timestamp descending (newest first)
-        records.sort((a, b) => b.timestamp - a.timestamp);
-        setHistory(records);
-      }
+      setSaved(saveScan(current));
     } catch {
-      setStorageError(
-        'Saved scans could not be read. This browser may block storage or contain unreadable history. Your current report is still available.'
-      );
+      setStorageError(true);
+      setSaving(false);
+      setSaved([]);
     }
-  };
+  }, [current, saving]);
+  useEffect(() => onHistoryChange?.(history), [history, onHistoryChange]);
+  useEffect(() => {
+    if (pair.length) comparison.current?.focus();
+  }, [pair]);
 
-  const saveCurrentToHistory = () => {
+  function toggleSaving() {
+    setStorageError(false);
+    setSaved([]);
+    setSaving(!saving);
+    setSelection([]);
+    setPair([]);
+  }
+
+  function deleteRecord(id: string) {
     try {
-      const stored = localStorage.getItem('creepjs_history');
-      let historyArray: HistoryRecord[] = [];
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        const items = isUnknownArray(parsed) ? parsed : [];
-        // Preserve older entries as saved. Only sanitize the new scan.
-        historyArray = items.filter(isHistoryRecord);
+      if (saving && saved.some((record) => record.id === id)) {
+        const updated = readHistory().filter((record) => record.id !== id);
+        localStorage.setItem(historyKey, JSON.stringify(updated));
+        setSaved(updated);
       }
-
-      // Add current result with unique ID
-      const record: HistoryRecord = {
-        ...toStoredHistoryResult(currentResult),
-        id: `${currentResult.fingerprintId}-${currentResult.timestamp}`,
-      };
-
-      // Strict-mode replay can save the same scan twice; a new scan with the
-      // same ID still belongs in a comparison, even a few seconds later.
-      const exists = historyArray.some(
-        (r) =>
-          r.fingerprintId === record.fingerprintId &&
-          r.timestamp === record.timestamp
-      );
-
-      if (!exists) {
-        historyArray.push(record);
-        // Keep only last 50 records
-        if (historyArray.length > 50) {
-          historyArray = historyArray.slice(-50);
-        }
-        localStorage.setItem('creepjs_history', JSON.stringify(historyArray));
-        setStorageError(null);
-        loadHistory();
-      }
+      setSession((prev) => prev.filter((record) => record.id !== id));
+      setSelection(selected.filter((item) => item !== id));
+      if (pair.includes(id)) setPair([]);
+      toast.success(t.deleted);
     } catch {
-      setStorageError(
-        'This scan could not be saved locally. Browser storage may be blocked or full. Keep using the current report, export it, or retry saving.'
-      );
+      toast.error(t.deleteFailed);
     }
-  };
+  }
 
-  const deleteRecord = (id: string) => {
+  function clearAllHistory() {
+    if (!confirm(saving ? t.clearSaved : t.clearMemory)) return;
     try {
-      const updated = history.filter((r) => r.id !== id);
-      localStorage.setItem('creepjs_history', JSON.stringify(updated));
-      setHistory(updated);
-      setSelectedForCompare((prev) =>
-        prev.filter((selectedId) => selectedId !== id)
-      );
-      toast.success('Record deleted', {
-        description: 'Fingerprint record has been removed from history.',
-      });
-    } catch (error) {
-      console.error('Failed to delete record:', error);
-      toast.error('Failed to delete record', {
-        description: 'Please try again or check the console for details.',
-      });
+      if (saving) localStorage.removeItem(historyKey);
+      setSession([]);
+      setSaved([]);
+      setSelection([]);
+      setPair([]);
+      toast.success(saving ? t.cleared : t.clearedPage);
+    } catch {
+      toast.error(t.clearFailed);
     }
-  };
+  }
 
-  const clearAllHistory = () => {
-    if (confirm('Are you sure you want to delete all history records?')) {
-      try {
-        localStorage.removeItem('creepjs_history');
-        setHistory([]);
-        setSelectedForCompare([]);
-        toast.success('All history cleared', {
-          description: 'All fingerprint records have been deleted.',
-        });
-      } catch (error) {
-        console.error('Failed to clear history:', error);
-        toast.error('Failed to clear history', {
-          description: 'Please try again or check the console for details.',
-        });
-      }
-    }
-  };
+  function toggleSelectForCompare(id: string) {
+    setSelection(
+      selected.includes(id)
+        ? selected.filter((item) => item !== id)
+        : [...selected.slice(-1), id]
+    );
+  }
 
-  const toggleSelectForCompare = (id: string) => {
-    setSelectedForCompare((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((selectedId) => selectedId !== id);
-      } else {
-        // Only allow selecting 2 at a time
-        if (prev.length >= 2) {
-          return [prev[1], id];
-        }
-        return [...prev, id];
-      }
-    });
-  };
+  function compare(ids: string[], button: HTMLButtonElement) {
+    if (ids.length !== 2) return;
+    trigger.current = button;
+    setPair(
+      history
+        .filter((record) => ids.includes(record.id))
+        .map(({ id }) => id)
+        .reverse()
+    );
+    onCompare?.(ids);
+    toast.info(t.comparing);
+  }
 
-  const handleCompare = () => {
-    if (selectedForCompare.length === 2) {
-      // Find the two selected fingerprints
-      const fp1 = history.find((r) => r.id === selectedForCompare[0]);
-      const fp2 = history.find((r) => r.id === selectedForCompare[1]);
-
-      if (fp1 && fp2) {
-        // Sort by timestamp (older first, newer second)
-        const sorted = [fp1, fp2].sort((a, b) => a.timestamp - b.timestamp);
-        setComparisonFingerprints([sorted[0], sorted[1]]);
-        setComparing(true);
-        toast.info('Comparing fingerprints', {
-          description: `${new Date(sorted[0].timestamp).toLocaleDateString()} vs ${new Date(sorted[1].timestamp).toLocaleDateString()}`,
-        });
-      }
-
-      // Call the optional callback
-      if (onCompare) {
-        onCompare(selectedForCompare);
-      }
-    }
-  };
-
-  const closeComparison = () => {
-    setComparing(false);
-    setComparisonFingerprints(null);
-  };
+  function closeComparison() {
+    setPair([]);
+    trigger.current?.focus();
+  }
 
   // Calculate statistics
   const avgCoverage =
@@ -218,62 +231,61 @@ export function FingerprintHistory({
       : 0;
 
   return (
-    <div className="space-y-6">
-      {storageError && (
-        <div className="space-y-3 rounded-lg border p-4">
-          <p role="status" className="text-sm">
-            {storageError}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={saveCurrentToHistory}
-          >
-            Retry saving this scan
-          </Button>
-        </div>
-      )}
+    <div className="min-w-0 space-y-6 [overflow-wrap:anywhere]">
       {/* Statistics Card */}
       <Card>
         <CardHeader>
           <CardTitle as="h2" className="flex items-center gap-2">
             <History className="h-5 w-5" />
-            Fingerprint History
+            {t.title}
           </CardTitle>
+          <CardDescription>{t.intro}</CardDescription>
           <CardDescription>
-            Track changes in your browser fingerprint over time
+            {saving ? t.saving : t.memory} {t.redacted}
           </CardDescription>
+          {storageError && (
+            <p className="text-destructive text-sm" role="alert">
+              {t.blocked}
+            </p>
+          )}
+          <Button
+            type="button"
+            className="max-w-full self-start whitespace-normal"
+            variant="outline"
+            onClick={toggleSaving}
+          >
+            {storageError ? t.retry : saving ? t.disable : t.enable}
+          </Button>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-4">
             <div className="bg-muted/50 space-y-1 rounded-lg p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <History className="h-4 w-4" />
-                <span>Total Records</span>
+                <span>{t.total}</span>
               </div>
               <div className="text-2xl font-bold">{history.length}</div>
             </div>
             <div className="bg-muted/50 space-y-1 rounded-lg p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Hash className="h-4 w-4" />
-                <span>Unique IDs</span>
+                <span>{t.unique}</span>
               </div>
               <div className="text-2xl font-bold">{uniqueFingerprints}</div>
             </div>
             <div className="bg-muted/50 space-y-1 rounded-lg p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Check className="h-4 w-4" />
-                <span>Avg Coverage</span>
+                <span>{t.average}</span>
               </div>
               <div className="text-2xl font-bold">
-                {(avgCoverage * 100).toFixed(1)}%
+                {percent.format(avgCoverage)}
               </div>
             </div>
             <div className="bg-muted/50 space-y-1 rounded-lg p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <TrendingUp className="h-4 w-4" />
-                <span>Trend</span>
+                <span>{t.trend}</span>
               </div>
               <div
                 className={`text-2xl font-bold ${
@@ -285,33 +297,65 @@ export function FingerprintHistory({
                 }`}
               >
                 {coverageTrend > 0 ? '+' : ''}
-                {(coverageTrend * 100).toFixed(1)}%
+                {percent.format(coverageTrend)}
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <Button
               variant="outline"
               size="sm"
-              onClick={handleCompare}
-              disabled={selectedForCompare.length !== 2}
+              className="max-w-full whitespace-normal"
+              onClick={(event) => compare(selected, event.currentTarget)}
+              disabled={selected.length !== 2}
             >
-              Compare Selected ({selectedForCompare.length}/2)
+              {interpolate(t.selected, { count: selected.length })}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="max-w-full whitespace-normal"
+              onClick={(event) =>
+                compare(
+                  history.slice(0, 2).map(({ id }) => id),
+                  event.currentTarget
+                )
+              }
+              disabled={history.length < 2}
+            >
+              {t.latest}
             </Button>
             <Button
               variant="destructive"
               size="sm"
               onClick={clearAllHistory}
               disabled={history.length === 0}
+              className="max-w-full whitespace-normal"
             >
               <Trash2 className="mr-2 h-4 w-4" />
-              Clear All
+              {t.clear}
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {older && newer && (
+        <div
+          tabIndex={-1}
+          ref={comparison}
+          role="region"
+          aria-label={t.comparison}
+          className="scroll-mt-32"
+        >
+          <FingerprintComparison
+            fingerprint1={older}
+            fingerprint2={newer}
+            onClose={closeComparison}
+          />
+        </div>
+      )}
 
       {/* History Records */}
       {history.length === 0 ? (
@@ -319,18 +363,15 @@ export function FingerprintHistory({
           <CardContent className="pt-6">
             <div className="text-muted-foreground py-8 text-center">
               <History className="mx-auto mb-4 h-12 w-12 opacity-50" />
-              <p>
-                No history records yet. Visit this page multiple times to build
-                history.
-              </p>
+              <p>{t.empty}</p>
             </div>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
           {history.map((record, index) => {
-            const isSelected = selectedForCompare.includes(record.id);
-            const isCurrent = record.timestamp === currentResult.timestamp;
+            const isSelected = selected.includes(record.id);
+            const isCurrent = record.id === current.id;
 
             return (
               <Card
@@ -345,9 +386,11 @@ export function FingerprintHistory({
                     <button
                       type="button"
                       onClick={() => toggleSelectForCompare(record.id)}
-                      aria-label={`Select fingerprint record ${history.length - index} for comparison`}
+                      aria-label={interpolate(t.select, {
+                        number: history.length - index,
+                      })}
                       aria-pressed={isSelected}
-                      className={`flex h-6 w-6 flex-shrink-0 items-center justify-center rounded border-2 transition-all ${
+                      className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded border-2 transition-all ${
                         isSelected
                           ? 'bg-primary border-primary text-primary-foreground'
                           : 'border-muted-foreground/30 hover:border-primary'
@@ -357,23 +400,28 @@ export function FingerprintHistory({
                     </button>
 
                     {/* Record Info */}
-                    <div className="flex-1 space-y-3">
+                    <div className="min-w-0 flex-1 space-y-3">
                       <div className="flex items-start justify-between">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             {isCurrent && (
                               <span className="bg-primary text-primary-foreground rounded-full px-2 py-1 text-xs">
-                                CURRENT
+                                {t.current}
                               </span>
                             )}
                             <span className="text-muted-foreground text-xs">
-                              #{history.length - index}
+                              #{history.length - index} ·{' '}
+                              {saved.some((item) => item.id === record.id)
+                                ? t.saved
+                                : t.memoryOnly}
                             </span>
                           </div>
                           <div className="text-muted-foreground flex items-center gap-2 text-sm">
                             <Calendar className="h-4 w-4" />
                             <span>
-                              {new Date(record.timestamp).toLocaleString()}
+                              {new Date(record.timestamp).toLocaleString(
+                                format
+                              )}
                             </span>
                           </div>
                         </div>
@@ -381,7 +429,9 @@ export function FingerprintHistory({
                           variant="ghost"
                           size="icon"
                           onClick={() => deleteRecord(record.id)}
-                          aria-label={`Delete fingerprint record ${history.length - index}`}
+                          aria-label={interpolate(t.delete, {
+                            number: history.length - index,
+                          })}
                           className="text-destructive hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -391,15 +441,18 @@ export function FingerprintHistory({
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-1">
                           <div className="text-muted-foreground text-xs">
-                            Fingerprint ID
+                            {t.id}
                           </div>
-                          <code className="break-all font-mono text-sm">
+                          <code
+                            dir="ltr"
+                            className="break-all font-mono text-sm"
+                          >
                             {record.fingerprintId}
                           </code>
                         </div>
                         <div className="space-y-1">
                           <div className="text-muted-foreground text-xs">
-                            Coverage
+                            {t.coverage}
                           </div>
                           <div className="flex items-center gap-2">
                             <div
@@ -411,7 +464,7 @@ export function FingerprintHistory({
                                     : 'text-red-700 dark:text-red-400'
                               }`}
                             >
-                              {(record.confidence * 100).toFixed(1)}%
+                              {percent.format(record.confidence)}
                             </div>
                             <div className="bg-muted h-2 flex-1 overflow-hidden rounded-full">
                               <div
@@ -429,10 +482,14 @@ export function FingerprintHistory({
                         </div>
                         <div className="space-y-1">
                           <div className="text-muted-foreground text-xs">
-                            Collection Time
+                            {t.duration}
                           </div>
                           <div className="text-sm font-medium">
-                            {(record.timings.total ?? 0).toFixed(0)}ms
+                            {record.timings.total == null
+                              ? t.missing
+                              : interpolate(t.ms, {
+                                  value: Math.round(record.timings.total),
+                                })}
                           </div>
                         </div>
                       </div>
@@ -443,15 +500,6 @@ export function FingerprintHistory({
             );
           })}
         </div>
-      )}
-
-      {/* Fingerprint Comparison */}
-      {comparing && comparisonFingerprints && (
-        <FingerprintComparison
-          fingerprint1={comparisonFingerprints[0]}
-          fingerprint2={comparisonFingerprints[1]}
-          onClose={closeComparison}
-        />
       )}
     </div>
   );

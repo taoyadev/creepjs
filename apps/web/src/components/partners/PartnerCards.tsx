@@ -1,3 +1,4 @@
+import { ShellText } from '@/components/ShellText';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { PartnerTracking } from './PartnerTracking';
@@ -10,8 +11,7 @@ import {
 export function PartnerDisclosure() {
   return (
     <p className="text-muted-foreground text-sm leading-6">
-      Sponsored partnerships. We may earn a commission from qualifying
-      purchases. Partnerships do not affect your IP check results.
+      <ShellText name="disclosure" />
     </p>
   );
 }
@@ -38,11 +38,12 @@ function OutboundAction({
           className: 'w-full gap-1 font-semibold sm:w-auto',
         })}
       >
-        View plans<span className="sr-only"> at {provider.name}</span>
+        <ShellText name="plans" />
+        <span className="sr-only"> · {provider.name}</span>
         <span aria-hidden="true">→</span>
       </a>
       <span className="text-muted-foreground text-xs">
-        Sponsored · we may earn a commission
+        <ShellText name="commission" />
       </span>
     </div>
   );
@@ -66,18 +67,20 @@ function CardTop({
         {provider.name}
       </CardTitle>
       <p className="text-muted-foreground text-sm">
-        {provider.productTypes.join(' · ')}
+        <span lang="en">{provider.productTypes.join(' · ')}</span>
       </p>
       <p className="pt-1 text-lg font-semibold">
-        {provider.priceFrom}
+        <span lang="en">{provider.priceFrom}</span>
         <span className="text-muted-foreground ml-2 text-xs font-normal">
-          checked{' '}
+          <ShellText name="checked" />{' '}
           <time dateTime={provider.verifiedAt}>{provider.verifiedAt}</time>
         </span>
       </p>
       <p className="text-sm leading-6">
-        <span className="font-semibold">Best for: </span>
-        {provider.bestFor.join('; ')}
+        <span className="font-semibold">
+          <ShellText name="best" /> ·{' '}
+        </span>
+        <span lang="en">{provider.bestFor.join('; ')}</span>
       </p>
     </CardHeader>
   );
@@ -95,19 +98,24 @@ function CompactCard({
       <CardTop provider={provider} />
       <CardContent className="mt-auto space-y-3 text-sm leading-6">
         <p className="text-muted-foreground">
-          <span className="text-foreground font-semibold">Billing: </span>
-          {provider.billing}
+          <span className="text-foreground font-semibold">
+            <ShellText name="billing" /> ·{' '}
+          </span>
+          <span lang="en">{provider.billing}</span>
         </p>
         <p className="text-muted-foreground">
-          <span className="text-foreground font-semibold">Limitation: </span>
-          {provider.limitations[0]}
+          <span className="text-foreground font-semibold">
+            <ShellText name="limits" /> ·{' '}
+          </span>
+          <span lang="en">{provider.limitations[0]}</span>
         </p>
         <OutboundAction provider={provider} placement={placement} />
         <a
+          hrefLang="en"
           href={`/proxy-providers#${provider.id}`}
           className="text-primary inline-flex min-h-11 items-center underline underline-offset-4"
         >
-          Compare providers
+          <ShellText name="compare" />
         </a>
       </CardContent>
     </Card>
@@ -208,12 +216,10 @@ export function IpPartnerRecommendations() {
     >
       <div className="space-y-2">
         <h2 id="ip-partners-heading" className="text-xl font-semibold">
-          Need a different IP address or location?
+          <ShellText name="partnerTitle" />
         </h2>
         <p className="text-muted-foreground text-sm">
-          A proxy sends your traffic through another IP address, so sites see
-          that address and its location. It does not change your browser
-          fingerprint.
+          <ShellText name="partnerExplanation" />
         </p>
         <PartnerDisclosure />
       </div>

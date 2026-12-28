@@ -10,14 +10,16 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { getCollectorTechnique } from '@/lib/fingerprint-technique';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
+import en from '@/messages/en/cards.json';
 
 interface FingerprintCollectorCardProps {
   title: string;
   hash?: string;
   timing?: number;
   insight?: React.ReactNode;
-  techniqueKey?: string;
+  techniqueKey?: keyof typeof en.help;
   children: React.ReactNode;
   className?: string;
   defaultExpanded?: boolean;
@@ -35,19 +37,21 @@ export function FingerprintCollectorCard({
 }: FingerprintCollectorCardProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const contentId = useId();
-  const technique = techniqueKey
-    ? getCollectorTechnique(techniqueKey)
-    : undefined;
+  const t = useMessages('cards', en);
+  const { format } = useLocale();
+  const technique = techniqueKey && t.help[techniqueKey];
 
   return (
-    <Card className={cn('relative', className)}>
+    <Card
+      className={cn('relative min-w-0 [overflow-wrap:anywhere]', className)}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-4">
           <button
             type="button"
             aria-expanded={isExpanded}
             aria-controls={contentId}
-            className="hover:bg-muted/50 focus-visible:ring-ring -m-2 flex min-w-0 flex-1 items-center gap-2 rounded-md p-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2"
+            className="hover:bg-muted/50 focus-visible:ring-ring -m-2 flex min-w-0 flex-1 items-center gap-2 rounded-md p-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2"
             onClick={() => setIsExpanded((expanded) => !expanded)}
           >
             <span className="flex-shrink-0" aria-hidden="true">
@@ -65,7 +69,7 @@ export function FingerprintCollectorCard({
                 </div>
               )}
               {hash && (
-                <code className="text-muted-foreground mt-1 block truncate font-mono text-xs">
+                <code className="text-muted-foreground mt-1 block break-all font-mono text-xs">
                   {hash}
                 </code>
               )}
@@ -79,21 +83,27 @@ export function FingerprintCollectorCard({
                     <button
                       type="button"
                       className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring rounded-md p-1.5 focus-visible:outline-none focus-visible:ring-2"
-                      aria-label={`About ${title}`}
+                      aria-label={interpolate(t.fields.about, { title })}
                     >
                       <Info className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-xs">
-                    {technique.description}
+                  <TooltipContent className="max-w-[min(20rem,90vw)] [overflow-wrap:anywhere]">
+                    {technique}
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
             )}
             {timing !== undefined && (
-              <div className="text-right">
+              <div className="text-end">
                 <div className="text-primary text-sm font-semibold">
-                  {timing.toFixed(2)}ms
+                  {interpolate(t.fields.milliseconds, {
+                    value: timing.toLocaleString(format, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                      useGrouping: false,
+                    }),
+                  })}
                 </div>
               </div>
             )}
@@ -133,7 +143,7 @@ export function DataRow({
       <span className="text-muted-foreground">{label}:</span>
       <span
         className={cn(
-          'text-right font-medium',
+          'text-end font-medium',
           mono && 'font-mono text-xs',
           riskColorClass
         )}

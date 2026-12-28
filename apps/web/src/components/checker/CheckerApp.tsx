@@ -1,7 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { comparisonGuide } from '@/lib/comparison-guide';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
+import { useProgressLabel } from '@/lib/progress-label';
+import en from '@/messages/en/checker.json';
+import enCards from '@/messages/en/cards.json';
+import type { HistoryRecord } from '@/components/FingerprintHistory';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,37 +40,43 @@ const SCROLL_KEYS = new Set([
   ' ',
 ]);
 
-const PanelSkeleton = ({ title }: { title: string }) => (
-  <Card>
-    <CardHeader>
-      <CardTitle>{title}</CardTitle>
-    </CardHeader>
-    <CardContent>
-      <div className="space-y-3">
-        <div className="bg-muted h-4 w-1/3 animate-pulse rounded" />
-        <div className="bg-muted h-4 w-full animate-pulse rounded" />
-        <div className="bg-muted h-4 w-5/6 animate-pulse rounded" />
-        <div className="bg-muted h-24 w-full animate-pulse rounded" />
-      </div>
-    </CardContent>
-  </Card>
-);
+function PanelSkeleton({ panel }: { panel: keyof typeof en.panels }) {
+  const { panels } = useMessages('checker', en);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{panels[panel]}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-3">
+          <div className="bg-muted h-4 w-1/3 animate-pulse rounded" />
+          <div className="bg-muted h-4 w-full animate-pulse rounded" />
+          <div className="bg-muted h-4 w-5/6 animate-pulse rounded" />
+          <div className="bg-muted h-24 w-full animate-pulse rounded" />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
-const ReportLoadingFallback = () => (
-  <div
-    role="status"
-    aria-live="polite"
-    aria-label="Preparing fingerprint report"
-    className="space-y-6"
-  >
-    <span className="sr-only">Preparing fingerprint report</span>
-    <PanelSkeleton title="Fingerprint report" />
-    <div className="grid gap-6 md:grid-cols-2">
-      <PanelSkeleton title="Coverage Dashboard" />
-      <PanelSkeleton title="Network Trust Report" />
+function ReportLoadingFallback() {
+  const { panels } = useMessages('checker', en);
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={panels.loading}
+      className="space-y-6"
+    >
+      <span className="sr-only">{panels.loading}</span>
+      <PanelSkeleton panel="report" />
+      <div className="grid gap-6 md:grid-cols-2">
+        <PanelSkeleton panel="dashboard" />
+        <PanelSkeleton panel="network" />
+      </div>
     </div>
-  </div>
-);
+  );
+}
 
 const ConfidenceDashboard = dynamic(
   () =>
@@ -74,7 +85,7 @@ const ConfidenceDashboard = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <PanelSkeleton title="Coverage Dashboard" />,
+    loading: () => <PanelSkeleton panel="dashboard" />,
   }
 );
 
@@ -85,7 +96,7 @@ const UniquenessAnalysis = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <PanelSkeleton title="Uniqueness Analysis" />,
+    loading: () => <PanelSkeleton panel="analysis" />,
   }
 );
 
@@ -96,7 +107,7 @@ const FingerprintHistory = dynamic(
     ),
   {
     ssr: false,
-    loading: () => <PanelSkeleton title="Fingerprint History" />,
+    loading: () => <PanelSkeleton panel="history" />,
   }
 );
 
@@ -104,11 +115,15 @@ const ExportReport = dynamic<ExportReportProps>(
   () => import('@/components/ExportReport').then((mod) => mod.ExportReport),
   {
     ssr: false,
-    loading: () => <PanelSkeleton title="Export Report" />,
+    loading: () => <PanelSkeleton panel="export" />,
   }
 );
 
 export function CheckerApp() {
+  const { format, dir } = useLocale();
+  const t = useMessages('checker', en);
+  const cards = useMessages('cards', enCards);
+  const [history, setHistory] = useState<readonly HistoryRecord[]>([]);
   const {
     fingerprint,
     baseline,
@@ -116,13 +131,14 @@ export function CheckerApp() {
     compareBaseline,
     progress,
     status,
-    error,
+    comparisonFailure,
     scan,
   } = useFingerprintScan();
   const { tab, snapshot, setTab, buildSnapshotUrl } = useCheckerUrlState();
   const ownIp = useOwnIp();
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const loading = status === 'loading';
+  const currentCollector = useProgressLabel(progress.currentCollector);
   // Report sections such as #history and #trust mount only after the first
   // scan, so a link to one has nothing to scroll to while the scan runs.
   // Remember the target and jump there when the report appears, unless the
@@ -163,11 +179,11 @@ export function CheckerApp() {
     // a failure the page is left at its natural height.
     return (
       <div className={pending ? 'min-h-[100svh] space-y-4' : 'space-y-4'}>
-        <SharedResultBanner snapshot={snapshot} />
+        <SharedResultBanner snapshot={snapshot} failed={!pending} />
         <ScanProgress
           status={pending ? 'loading' : 'error'}
           progress={progress}
-          error={error}
+          error={pending ? null : t.progress.error}
           onRetry={() => void scan()}
         />
         {pending && (
@@ -200,55 +216,76 @@ export function CheckerApp() {
         <Card className="bg-primary/5 border-primary/20" aria-busy={loading}>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <CardTitle>Fingerprint ID</CardTitle>
+              <CardTitle>{t.summary.id}</CardTitle>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                className="max-w-full whitespace-normal"
                 onClick={() => void scan()}
                 disabled={loading}
               >
                 <RefreshCw
-                  className={`mr-2 h-4 w-4 ${loading ? 'animate-spin' : ''}`}
+                  className={`me-2 h-4 w-4 shrink-0 ${loading ? 'animate-spin' : ''}`}
                   aria-hidden="true"
                 />
-                {loading ? 'Scanning…' : 'Refresh Fingerprint'}
+                {loading ? t.summary.scanning : t.summary.rerun}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
+            <p className="text-muted-foreground text-xs leading-5">
+              {t.summary.shareNotice}
+            </p>
             <div className="flex min-w-0 flex-wrap items-center gap-3">
-              <code className="min-w-0 flex-1 break-all font-mono text-lg font-bold">
+              <code
+                dir="ltr"
+                className="min-w-0 flex-auto break-all font-mono text-lg font-bold"
+              >
                 {fingerprint.fingerprintId}
               </code>
               <CopyButton
                 value={fingerprint.fingerprintId}
                 variant="outline"
-                ariaLabel="Copy fingerprint ID"
-                successMessage="Fingerprint ID copied"
+                ariaLabel={t.summary.copyId}
+                successMessage={t.summary.copiedId}
                 onCopied={() =>
                   trackEvent('fingerprint_copied', { surface: 'checker' })
                 }
               />
               <CopyButton
                 value={shareUrl}
-                label="Copy share link"
+                label={t.summary.copyLink}
+                className="max-w-full whitespace-normal"
                 variant="outline"
                 disabled={!shareUrl}
-                successMessage="Snapshot link copied"
+                successMessage={t.summary.copiedLink}
               />
             </div>
             <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {[
-                ['Coverage', `${(fingerprint.confidence * 100).toFixed(1)}%`],
-                ['Returned', String(coverage.successful)],
                 [
-                  'Failed / unavailable',
-                  `${coverage.failed} / ${coverage.skipped}`,
+                  t.summary.coverage,
+                  fingerprint.confidence.toLocaleString(format, {
+                    style: 'percent',
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 1,
+                  }),
                 ],
                 [
-                  'Collection time',
-                  `${Math.round(fingerprint.timings.total ?? 0)} ms`,
+                  t.summary.returned,
+                  coverage.successful.toLocaleString(format),
+                ],
+                [
+                  t.summary.failed,
+                  `${coverage.failed.toLocaleString(format)} / ${coverage.skipped.toLocaleString(format)}`,
+                ],
+                [
+                  t.summary.duration,
+                  Math.round(fingerprint.timings.total ?? 0).toLocaleString(
+                    format,
+                    { style: 'unit', unit: 'millisecond' }
+                  ),
                 ],
               ].map(([label, value]) => (
                 <div
@@ -261,57 +298,58 @@ export function CheckerApp() {
               ))}
             </dl>
             <p className="text-muted-foreground text-xs leading-5">
-              Coverage is completion, not uniqueness or trust. The share link
-              contains the diagnostic ID and summary, not the full report. Local
-              collection finished{' '}
-              {new Date(fingerprint.timestamp).toLocaleTimeString()}.
+              {interpolate(t.summary.quality, {
+                time: new Date(fingerprint.timestamp).toLocaleTimeString(
+                  format
+                ),
+              })}
             </p>
             {(coverage.failed > 0 || coverage.skipped > 0) && (
               <p className="text-sm" role="status">
-                Partial coverage: inspect unavailable and failed cards below.
-                Browser support and privacy settings can limit what is returned.
+                {t.summary.partial}
               </p>
             )}
             {loading && (
               <div role="status" className="text-sm">
-                Refreshing {progress.current} / {progress.total} ·{' '}
-                {progress.currentCollector}. The previous report stays available
-                until the new scan finishes.
+                {interpolate(t.summary.refreshing, {
+                  current: progress.current.toLocaleString(format),
+                  total: progress.total.toLocaleString(format),
+                  collector: currentCollector,
+                })}
               </div>
             )}
             {status === 'error' && (
               <p role="alert" className="text-destructive text-sm">
-                {error} The previous report is still shown. Use Refresh
-                Fingerprint to retry.
+                {t.progress.error} {t.summary.retained}
               </p>
             )}
             <nav
-              aria-label="Report actions"
+              aria-label={t.summary.actions}
               className="flex flex-wrap gap-x-5 gap-y-2 text-sm"
             >
               <a
                 href="#collector-results"
                 className="text-primary underline underline-offset-4"
               >
-                Inspect signals
+                {t.summary.inspect}
               </a>
               <a
                 href="#population"
                 className="text-primary underline underline-offset-4"
               >
-                Optional comparison
+                {t.summary.optional}
               </a>
               <a
                 href="#history"
                 className="text-primary underline underline-offset-4"
               >
-                Compare local scans
+                {t.summary.compare}
               </a>
               <a
                 href="#export-report"
                 className="text-primary underline underline-offset-4"
               >
-                Export report
+                {t.summary.export}
               </a>
             </nav>
           </CardContent>
@@ -320,16 +358,17 @@ export function CheckerApp() {
         <section
           id="collector-results"
           className="section-anchor space-y-3"
-          aria-label="Collector results"
+          aria-label={t.collectors}
         >
-          <h2 className="text-xl font-semibold">Observed browser signals</h2>
+          <h2 className="text-xl font-semibold">{t.observed}</h2>
           <Tabs
+            dir={dir}
             value={tab}
             onValueChange={(value) => setTab(value as CollectorTabKey)}
             className="w-full"
           >
             <TabsList
-              aria-label="Filter collector results"
+              aria-label={t.filter}
               className="flex h-auto w-full justify-start overflow-x-auto"
             >
               {collectorTabs.map((entry) => (
@@ -338,7 +377,7 @@ export function CheckerApp() {
                   value={entry.key}
                   className="min-h-10 shrink-0"
                 >
-                  {entry.label}
+                  {cards.tabs[entry.key]}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -346,7 +385,13 @@ export function CheckerApp() {
               <TabsContent key={tabKey} value={tabKey} className="mt-4">
                 <div className="collector-grid grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
                   {tabCollectors[tabKey].map(({ key, tab: cardTab }) =>
-                    renderCollectorCard[cardTab](key, fingerprint, baseline)
+                    renderCollectorCard[cardTab](
+                      key,
+                      fingerprint,
+                      baseline,
+                      cards,
+                      format
+                    )
                   )}
                 </div>
               </TabsContent>
@@ -365,40 +410,51 @@ export function CheckerApp() {
           aria-labelledby="population-title"
         >
           <h2 id="population-title" className="text-lg font-semibold">
-            Optional population comparison
+            {t.population.title}
           </h2>
           <p className="text-muted-foreground text-sm leading-6">
-            {comparisonGuide.request}{' '}
+            {t.guide.request}{' '}
             <a
               className="text-primary underline underline-offset-4"
               href="#comparison-guide"
             >
-              See how matches are counted
+              {t.population.method}
             </a>
           </p>
           {baselineStatus !== 'ready' && (
             <Button
               type="button"
+              className="max-w-full whitespace-normal"
               variant="outline"
               disabled={baselineStatus === 'loading' || loading}
               onClick={() => void compareBaseline()}
             >
               {baselineStatus === 'loading'
-                ? 'Loading population context…'
+                ? t.population.loading
                 : baselineStatus === 'error'
-                  ? 'Retry population comparison'
-                  : 'Compare with population'}
+                  ? t.population.retry
+                  : t.guideLabels.request}
             </Button>
           )}
           {baselineStatus === 'error' && (
             <p role="alert" className="text-destructive text-sm">
-              No comparison is available. Your local report remains usable.
-              Check for missing traits or retry later.
+              {t.population[comparisonFailure?.reason ?? 'failed']}
+              {comparisonFailure?.reason === 'quota' &&
+                comparisonFailure.retryAfter !== null &&
+                comparisonFailure.retryAfter >= 0 && (
+                  <>
+                    {' '}
+                    {interpolate(t.population.retryAfter, {
+                      seconds:
+                        comparisonFailure.retryAfter.toLocaleString(format),
+                    })}
+                  </>
+                )}
             </p>
           )}
           {baselineStatus === 'loading' && (
             <p role="status" className="text-muted-foreground text-sm">
-              Requesting the optional comparison…
+              {t.population.requesting}
             </p>
           )}
           {baselineStatus === 'ready' && (
@@ -410,7 +466,7 @@ export function CheckerApp() {
           onToggle={(event) => setAnalysisOpen(event.currentTarget.open)}
         >
           <summary className="cursor-pointer font-semibold">
-            Inspect collection coverage
+            {t.inspectCoverage}
           </summary>
           {analysisOpen && (
             <div className="space-y-5 pt-4">
@@ -419,10 +475,14 @@ export function CheckerApp() {
           )}
         </details>
         <section id="history" className="section-anchor">
-          <FingerprintHistory currentResult={fingerprint} />
+          <FingerprintHistory
+            currentResult={fingerprint}
+            onHistoryChange={setHistory}
+          />
         </section>
         <section id="export-report" className="section-anchor">
           <ExportReport
+            history={history}
             result={fingerprint}
             ipSummary={ownIp.status === 'ready' ? ownIp.data : undefined}
           />

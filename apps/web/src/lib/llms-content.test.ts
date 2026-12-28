@@ -82,6 +82,12 @@ describe('llms navigation index', () => {
       expect(guide).toContain(PRODUCT_IDENTITY_TEXT);
       expect(guide).toContain('cannot measure your browser or IP');
       expect(guide).not.toMatch(/\?(?:canvas|fp|token)=/i);
+      expect(guide).toContain('public IP lookup runs only when you request it');
+      if (path === '/checker') {
+        expect(guide).toContain('page memory by default');
+        expect(guide).toContain('“Enable saving”');
+        expect(guide).toContain('“Clear All” with saving enabled');
+      }
       if (path === '/') continue;
       expect(guide).toContain('10% match share and 90% rarity');
       expect(guide).toContain('submissions and those missing a trait');

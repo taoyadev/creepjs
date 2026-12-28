@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import {
   Card,
   CardContent,
@@ -9,6 +8,14 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import type { CollectorSummary, FingerprintResult } from '@creepjs/core';
+import {
+  collectorManifest,
+  type CollectorManifestEntry,
+} from '@creepjs/core/manifest';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
+import en from '@/messages/en/cards.json';
+import network from '@/messages/en/network.json';
 import {
   getBaselineProgress,
   type BaselineResponse,
@@ -20,99 +27,17 @@ interface ConfidenceDashboardProps {
   baseline: BaselineResponse | null;
 }
 
-interface CategoryStat {
-  name: string;
-  color: string;
-  collectors: string[];
-  successful: number;
-  failed: number;
-  skipped: number;
-}
-
-const CATEGORY_CONFIG = [
-  {
-    name: 'Graphics',
-    color: 'hsl(var(--chart-1))',
-    collectors: ['canvas', 'webgl', 'svg', 'css', 'textMetrics'],
-  },
-  {
-    name: 'Hardware',
-    color: 'hsl(var(--chart-2))',
-    collectors: [
-      'screen',
-      'screenFrame',
-      'screenResolution',
-      'colorDepth',
-      'colorGamut',
-      'hardwareConcurrency',
-      'deviceMemory',
-      'media',
-      'touchSupport',
-      'monochrome',
-      'hdr',
-    ],
-  },
-  {
-    name: 'Browser',
-    color: 'hsl(var(--chart-3))',
-    collectors: [
-      'navigator',
-      'platform',
-      'languages',
-      'cookiesEnabled',
-      'localStorage',
-      'sessionStorage',
-      'indexedDB',
-      'openDatabase',
-      'plugins',
-      'mimeTypes',
-      'pdfViewerEnabled',
-      'htmlElement',
-      'contentWindow',
-    ],
-  },
-  {
-    name: 'System',
-    color: 'hsl(var(--chart-4))',
-    collectors: [
-      'fonts',
-      'fontPreferences',
-      'timezone',
-      'dateTimeLocale',
-      'math',
-      'architecture',
-      'cssMedia',
-      'domRect',
-      'consoleErrors',
-    ],
-  },
-  {
-    name: 'Audio',
-    color: 'hsl(var(--chart-5))',
-    collectors: ['audio', 'audioBaseLatency'],
-  },
-  {
-    name: 'Accessibility',
-    color: 'hsl(var(--primary))',
-    collectors: [
-      'reducedMotion',
-      'reducedTransparency',
-      'forcedColors',
-      'contrast',
-      'invertedColors',
-    ],
-  },
-  {
-    name: 'Privacy',
-    color: 'hsl(var(--chart-6, 210 90% 60%))',
-    collectors: ['resistance', 'domBlockers', 'lies'],
-  },
-  {
-    name: 'Network',
-    color: 'hsl(var(--warning))',
-    collectors: ['webrtc', 'serviceWorker'],
-  },
-] as const;
+type Category = CollectorManifestEntry['category'];
+const categoryColors: Record<Category, string> = {
+  graphics: 'hsl(var(--chart-1))',
+  hardware: 'hsl(var(--chart-2))',
+  browser: 'hsl(var(--chart-3))',
+  system: 'hsl(var(--chart-4))',
+  audio: 'hsl(var(--chart-5))',
+  accessibility: 'hsl(var(--primary))',
+  privacy: 'hsl(var(--chart-6, 210 90% 60%))',
+  network: 'hsl(var(--warning))',
+};
 
 const ensureCoverageStats = (
   result: FingerprintResult,
@@ -162,12 +87,25 @@ export function ConfidenceDashboard({
   result,
   baseline,
 }: ConfidenceDashboardProps) {
+  const t = useMessages('cards', en);
+  const { format } = useLocale();
+  const sample = useMessages('network', network).sample;
+  const d = t.dashboard;
+  const duration = (value: number, digits = 0) =>
+    interpolate(t.fields.milliseconds, {
+      value: value.toLocaleString(format, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+        useGrouping: false,
+      }),
+    });
+  const percent = (value: number) =>
+    (value / 100).toLocaleString(format, { style: 'percent' });
+  const names: Readonly<Record<string, string>> = t.collectors;
+  const label = (key: string) => names[key] ?? key;
   const { collectors: collectorSummaries, timings, data } = result;
   const collectorEntries = Object.entries(collectorSummaries || {});
-  const coverage = React.useMemo(
-    () => ensureCoverageStats(result, collectorEntries),
-    [result, collectorEntries]
-  );
+  const coverage = ensureCoverageStats(result, collectorEntries);
   const coveragePercent = Math.round(coverage.ratio * 100);
   const totalTime =
     typeof timings.total === 'number'
@@ -189,44 +127,55 @@ export function ConfidenceDashboard({
     coverage.successful + coverage.failed + coverage.skipped;
 
   const dataRecord = data as Record<string, unknown>;
-  const categoryStats: CategoryStat[] = CATEGORY_CONFIG.map((category) => {
-    const collectorKeys = [...category.collectors];
-    let successful = 0;
-    let failed = 0;
-    let skipped = 0;
+  // A display group can combine multiple readings. Count each recorded
+  // measurement once under its manifest category.
+  const categoryStats = (Object.keys(categoryColors) as Category[]).map(
+    (category) => {
+      const collectorKeys = collectorManifest
+        .filter(
+          ({ key, category: group }) =>
+            group === category && key in (collectorSummaries ?? dataRecord)
+        )
+        .map(({ key }) => key);
+      let successful = 0;
+      let failed = 0;
+      let skipped = 0;
 
-    collectorKeys.forEach((collectorKey) => {
-      const status = resolveCollectorStatus(
-        collectorKey,
-        collectorSummaries,
-        dataRecord
-      );
-      if (status === 'success') {
-        successful += 1;
-      } else if (status === 'error') {
-        failed += 1;
-      } else {
-        skipped += 1;
-      }
-    });
+      collectorKeys.forEach((collectorKey) => {
+        const status = resolveCollectorStatus(
+          collectorKey,
+          collectorSummaries,
+          dataRecord
+        );
+        if (status === 'success') {
+          successful += 1;
+        } else if (status === 'error') {
+          failed += 1;
+        } else {
+          skipped += 1;
+        }
+      });
 
-    return {
-      name: category.name,
-      color: category.color,
-      collectors: collectorKeys,
-      successful,
-      failed,
-      skipped,
-    };
-  });
+      return {
+        key: category,
+        name: t.categories[category],
+        color: categoryColors[category],
+        collectors: collectorKeys,
+        successful,
+        failed,
+        skipped,
+      };
+    }
+  );
 
   const topSlowCollectors = collectorEntries
     .filter(([, component]) => typeof component.duration === 'number')
     .sort(([, a], [, b]) => (b.duration ?? 0) - (a.duration ?? 0))
     .slice(0, 5)
     .map(([name, component]) => ({
-      name: name.charAt(0).toUpperCase() + name.slice(1),
-      time: component.duration?.toFixed(2) ?? '0',
+      key: name,
+      name: label(name),
+      time: duration(component.duration, 2),
       status: component.status,
     }));
 
@@ -236,23 +185,25 @@ export function ConfidenceDashboard({
   const skippedCollectors = collectorEntries.filter(
     ([, component]) => component.status === 'skipped'
   );
-  const baselineSummary = summarizeBaseline(baseline);
+  const baselineSummary = summarizeBaseline(baseline, t.collectors);
   const baselineProgress = getBaselineProgress(baseline);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
       <Card>
         <CardHeader>
-          <CardTitle>Collector Coverage</CardTitle>
-          <CardDescription>
-            Real-time breakdown of which signals loaded successfully
-          </CardDescription>
+          <CardTitle>{d.title}</CardTitle>
+          <CardDescription>{d.description}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-6 md:flex-row md:items-center">
             <div className="flex w-full justify-center md:w-auto">
               <div className="relative h-48 w-48">
-                <svg viewBox="0 0 192 192" className="h-full w-full">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 192 192"
+                  className="h-full w-full"
+                >
                   <circle
                     cx="96"
                     cy="96"
@@ -284,77 +235,90 @@ export function ConfidenceDashboard({
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="text-5xl font-bold">{coveragePercent}%</div>
+                  <div className="text-5xl font-bold">
+                    {percent(coveragePercent)}
+                  </div>
                   <div className="text-muted-foreground mt-1 text-sm">
-                    Coverage
+                    {d.coverage}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid w-full flex-1 grid-cols-2 gap-4">
+            <div className="grid w-full min-w-0 flex-1 grid-cols-2 gap-4">
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
                   {coverage.successful}
                 </div>
-                <div className="text-muted-foreground text-sm">Successful</div>
+                <div className="text-muted-foreground text-sm">
+                  {d.successful}
+                </div>
               </div>
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
                   {coverage.failed}
                 </div>
-                <div className="text-muted-foreground text-sm">Failed</div>
+                <div className="text-muted-foreground text-sm">{d.failed}</div>
               </div>
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
                   {coverage.skipped}
                 </div>
-                <div className="text-muted-foreground text-sm">Skipped</div>
+                <div className="text-muted-foreground text-sm">{d.skipped}</div>
               </div>
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
                   {totalCollectors}
                 </div>
-                <div className="text-muted-foreground text-sm">
-                  Total Collectors
-                </div>
+                <div className="text-muted-foreground text-sm">{d.total}</div>
               </div>
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
-                  {(totalTime || 0).toFixed(0)}ms
+                  {duration(totalTime || 0)}
                 </div>
-                <div className="text-muted-foreground text-sm">Total Time</div>
+                <div className="text-muted-foreground text-sm">{d.time}</div>
               </div>
               <div className="bg-muted/50 space-y-1 rounded-lg p-4">
                 <div className="text-primary text-2xl font-bold">
-                  {avgPerCollector.toFixed(0)}ms
+                  {duration(avgPerCollector)}
                 </div>
-                <div className="text-muted-foreground text-sm">
-                  Avg per Attempted
-                </div>
+                <div className="text-muted-foreground text-sm">{d.average}</div>
               </div>
               {baselineSummary && (
                 <div className="bg-muted/50 col-span-2 space-y-1 rounded-lg p-4">
                   <div className="text-primary text-2xl font-bold">
                     {baselineProgress.warming
-                      ? `${baselineProgress.sampleCount}/${baselineProgress.threshold}`
+                      ? `${baselineProgress.sampleCount.toLocaleString(format)}/${baselineProgress.threshold.toLocaleString(format)}`
                       : baselineSummary.rarityPercent !== null
-                        ? `${baselineSummary.rarityPercent}%`
+                        ? percent(baselineSummary.rarityPercent)
                         : '—'}
                   </div>
                   <div className="text-muted-foreground text-sm">
-                    {baselineProgress.warming
-                      ? 'Baseline warming up'
-                      : 'Population Rarity'}
+                    {baselineProgress.warming ? d.warming : d.rarity}
                   </div>
                   <div className="text-muted-foreground text-xs">
                     {baselineProgress.warming
-                      ? `Rarity estimates need at least ${baselineProgress.threshold} API submissions.`
+                      ? interpolate(d.threshold, {
+                          threshold:
+                            baselineProgress.threshold.toLocaleString(format),
+                        })
                       : baselineSummary.availableComponents
-                        ? `Average for ${baselineSummary.availableComponents} comparable traits across ${baselineSummary.sampleCount} API submissions.`
+                        ? interpolate(d.comparable, {
+                            traits:
+                              baselineSummary.availableComponents.toLocaleString(
+                                format
+                              ),
+                            total:
+                              baselineSummary.sampleCount.toLocaleString(
+                                format
+                              ),
+                          })
                         : baselineSummary.withheld.length
-                          ? 'Matching counts are below the disclosure threshold.'
-                          : 'No comparable traits were returned.'}
+                          ? d.withheld
+                          : baselineSummary.invalid
+                            ? null
+                            : d.missing}
+                    {baselineSummary.invalid && <p>{sample.invalid}</p>}
                   </div>
                 </div>
               )}
@@ -366,10 +330,8 @@ export function ConfidenceDashboard({
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Category Breakdown</CardTitle>
-            <CardDescription>
-              Success/failure ratio by signal family
-            </CardDescription>
+            <CardTitle>{d.categories}</CardTitle>
+            <CardDescription>{d.categoryDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -378,7 +340,7 @@ export function ConfidenceDashboard({
                 const percent =
                   total === 0 ? 0 : (category.successful / total) * 100;
                 return (
-                  <div key={category.name} className="space-y-2">
+                  <div key={category.key} className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">{category.name}</span>
                       <span className="text-muted-foreground">
@@ -394,10 +356,16 @@ export function ConfidenceDashboard({
                         }}
                       />
                     </div>
-                    <div className="text-muted-foreground flex gap-3 text-xs">
-                      <span>OK: {category.successful}</span>
-                      <span>Failed: {category.failed}</span>
-                      <span>Skipped: {category.skipped}</span>
+                    <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                      <span>
+                        {d.ok}: {category.successful}
+                      </span>
+                      <span>
+                        {d.failed}: {category.failed}
+                      </span>
+                      <span>
+                        {d.skipped}: {category.skipped}
+                      </span>
                     </div>
                   </div>
                 );
@@ -408,32 +376,30 @@ export function ConfidenceDashboard({
 
         <Card>
           <CardHeader>
-            <CardTitle>Collector Insights</CardTitle>
-            <CardDescription>
-              Slowest, failing, and skipped collectors
-            </CardDescription>
+            <CardTitle>{d.insights}</CardTitle>
+            <CardDescription>{d.insightsDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-3">
               <div>
-                <div className="mb-2 text-sm font-semibold">Slowest</div>
+                <div className="mb-2 text-sm font-semibold">{d.slowest}</div>
                 <div className="space-y-2">
                   {topSlowCollectors.length === 0 && (
                     <div className="text-muted-foreground text-sm">
-                      No timing data available
+                      {d.noTiming}
                     </div>
                   )}
                   {topSlowCollectors.map((collector) => (
                     <div
-                      key={collector.name}
-                      className="flex items-center justify-between rounded-lg border p-2"
+                      key={collector.key}
+                      className="flex flex-wrap items-center justify-between gap-1 rounded-lg border p-2"
                     >
                       <div>
                         <div className="text-sm font-medium">
                           {collector.name}
                         </div>
                         <div className="text-muted-foreground text-xs">
-                          {collector.time}ms
+                          {collector.time}
                         </div>
                       </div>
                       <span
@@ -446,30 +412,28 @@ export function ConfidenceDashboard({
                         }`}
                       >
                         {collector.status === 'success'
-                          ? 'OK'
+                          ? d.ok
                           : collector.status === 'error'
-                            ? 'Error'
-                            : 'Skipped'}
+                            ? d.error
+                            : d.skipped}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
               <div>
-                <div className="mb-2 text-sm font-semibold">Failures</div>
+                <div className="mb-2 text-sm font-semibold">{d.failures}</div>
                 {failingCollectors.length === 0 ? (
                   <div className="text-muted-foreground text-sm">
-                    All collectors succeeded
+                    {d.noFailures}
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {failingCollectors.slice(0, 4).map(([name, component]) => (
+                    {failingCollectors.map(([name, component]) => (
                       <div key={name} className="rounded-lg border p-2">
-                        <div className="text-sm font-medium capitalize">
-                          {name}
-                        </div>
+                        <div className="text-sm font-medium">{label(name)}</div>
                         <div className="text-muted-foreground text-xs">
-                          {component.error || 'Unknown error'}
+                          {component.error || d.unknown}
                         </div>
                       </div>
                     ))}
@@ -477,20 +441,20 @@ export function ConfidenceDashboard({
                 )}
               </div>
               <div>
-                <div className="mb-2 text-sm font-semibold">Skipped APIs</div>
+                <div className="mb-2 text-sm font-semibold">
+                  {d.skippedApis}
+                </div>
                 {skippedCollectors.length === 0 ? (
                   <div className="text-muted-foreground text-sm">
-                    Nothing was skipped
+                    {d.noneSkipped}
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    {skippedCollectors.slice(0, 4).map(([name]) => (
+                    {skippedCollectors.map(([name]) => (
                       <div key={name} className="rounded-lg border p-2">
-                        <div className="text-sm font-medium capitalize">
-                          {name}
-                        </div>
+                        <div className="text-sm font-medium">{label(name)}</div>
                         <div className="text-muted-foreground text-xs">
-                          API disabled or unavailable in this browser
+                          {d.disabled}
                         </div>
                       </div>
                     ))}

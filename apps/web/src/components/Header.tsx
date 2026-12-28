@@ -1,11 +1,12 @@
 'use client';
 
-import { LanguageMenu } from './localized/Navigation';
+import { localePath } from '@/lib/locales';
+import { LanguageMenu } from './LanguageMenu';
 import { Button } from '@/components/ui/button';
 import { DIRECTORY_LISTED } from '@/lib/proxy-providers';
 import { trackEvent } from '@/lib/analytics';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { MobileNav, navItems } from '@/components/MobileNav';
+import { MobileNav, useNavigation } from '@/components/MobileNav';
 
 interface HeaderProps {
   currentPage?:
@@ -19,14 +20,15 @@ interface HeaderProps {
 }
 
 export function Header({ currentPage }: HeaderProps) {
+  const { items: navItems, t, locale } = useNavigation();
   return (
     <nav
-      aria-label="Main navigation"
+      aria-label={t.main}
       className="bg-background/95 sticky top-0 z-50 border-b backdrop-blur"
     >
-      <div className="container mx-auto flex h-16 min-w-0 items-center justify-between px-4">
+      <div className="container mx-auto flex h-16 min-w-0 items-center justify-between px-2 sm:px-4">
         <a
-          href="/"
+          href={localePath(locale, '')}
           className="flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-xl font-bold md:text-2xl"
         >
           <svg
@@ -76,6 +78,7 @@ export function Header({ currentPage }: HeaderProps) {
               >
                 <a
                   href={item.href}
+                  hrefLang={item.english ? 'en' : undefined}
                   onClick={() => {
                     if (item.page === 'proxy-providers')
                       trackEvent('link_clicked', {
@@ -98,8 +101,8 @@ export function Header({ currentPage }: HeaderProps) {
         <div
           className={
             DIRECTORY_LISTED
-              ? 'flex items-center gap-2 xl:hidden'
-              : 'flex items-center gap-2 lg:hidden'
+              ? 'flex items-center sm:gap-2 xl:hidden'
+              : 'flex items-center sm:gap-2 lg:hidden'
           }
         >
           <LanguageMenu />

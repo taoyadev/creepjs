@@ -1,5 +1,7 @@
 'use client';
 
+import { useMessages } from '@/lib/i18n';
+import en from '@/messages/en/shell.json';
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
@@ -27,13 +29,16 @@ export function CopyButton({
   value,
   label,
   ariaLabel,
-  successMessage = 'Copied to clipboard',
+  successMessage,
   onCopied,
   variant = 'ghost',
   size = label ? 'sm' : 'icon',
   className,
   disabled,
 }: CopyButtonProps) {
+  const t = useMessages('shell', en);
+  const message = successMessage ?? t.success;
+  const [manual, setManual] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -42,33 +47,45 @@ export function CopyButton({
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      toast.success(successMessage);
+      setManual(null);
+      toast.success(message);
       onCopied?.();
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error(
-        'Clipboard unavailable. Select the text and copy it manually.'
-      );
+      setManual(value);
+      toast.error(t.denied);
     }
   };
 
   const Icon = copied ? Check : Copy;
 
   return (
-    <Button
-      type="button"
-      variant={variant}
-      size={size}
-      className={className}
-      onClick={copy}
-      disabled={disabled}
-      aria-label={
-        copied ? successMessage : (ariaLabel ?? label ?? 'Copy to clipboard')
-      }
-    >
-      <Icon className={label ? 'mr-2 h-4 w-4' : 'h-4 w-4'} aria-hidden="true" />
-      {label && (copied ? 'Copied' : label)}
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant={variant}
+        size={size}
+        className={className}
+        onClick={copy}
+        disabled={disabled}
+        aria-label={copied ? message : (ariaLabel ?? label ?? t.copy)}
+      >
+        <Icon
+          className={label ? 'mr-2 h-4 w-4' : 'h-4 w-4'}
+          aria-hidden="true"
+        />
+        {label && (copied ? t.copied : label)}
+      </Button>
+      {manual === value && (
+        <textarea
+          readOnly
+          aria-label={t.manual}
+          value={value}
+          onFocus={(e) => e.currentTarget.select()}
+          className="bg-background w-full min-w-0 rounded-md border p-2 text-base"
+        />
+      )}
+    </>
   );
 }

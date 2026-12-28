@@ -1,3 +1,5 @@
+import en from '@/messages/en/ip.json';
+import { interpolate, plural } from './messages';
 import { ApiError, fetchJson } from './api-client';
 
 export type IpLookupRateLimit = {
@@ -65,7 +67,7 @@ export type PublicIpLookupResult = {
 };
 
 export class IpInputError extends Error {
-  constructor(message = 'Enter a valid IPv4 or IPv6 address.') {
+  constructor(message = en.errors.invalid) {
     super(message);
     this.name = 'IpInputError';
   }
@@ -136,19 +138,22 @@ export async function lookupPublicIp(
  * Convert transport/provider errors into a stable user-facing message without
  * reflecting the submitted IP or upstream payload.
  */
-export function publicIpLookupErrorMessage(error: unknown): string {
-  if (error instanceof IpInputError) return error.message;
-  if (error instanceof ApiError) {
-    if (error.status === 429) {
-      return error.retryAfter
-        ? `Free lookup limit reached. Try again in ${error.retryAfter} seconds.`
-        : 'Free lookup limit reached. Try again later.';
-    }
-    if (error.status === 400) return 'Enter a valid IPv4 or IPv6 address.';
-    if (error.status === 408 || error.status >= 500) {
-      return 'IP intelligence is temporarily unavailable. Try again shortly.';
-    }
-    return 'The IP lookup could not be completed. Check the address and try again.';
+export function publicIpLookupErrorMessage(
+  error: unknown,
+  t = en.errors,
+  format = 'en'
+): string {
+  if (error instanceof IpInputError) return t.invalid;
+  if (!(error instanceof ApiError)) return t.network;
+  if (error.status === 429) {
+    return error.retryAfter != null
+      ? interpolate(t.wait, {
+          duration: plural(t.seconds, error.retryAfter, format),
+        })
+      : t.limit;
   }
-  return 'Unable to reach the CreepJS API. Check your connection and try again.';
+  if (error.status === 400) return t.invalid;
+  if (error.status === 408) return t.timeout;
+  if (error.status >= 500) return t.unavailable;
+  return t.failed;
 }

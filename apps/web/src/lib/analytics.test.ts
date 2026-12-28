@@ -204,6 +204,23 @@ describe('trackEvent', () => {
     await Promise.resolve();
   });
 
+  it('does not add checker, IP or recommendation events on translated routes', async () => {
+    const sendBeacon = vi.fn().mockReturnValue(true);
+    const fetchMock = stubBrowser({ sendBeacon, pathname: '/ru/ip' });
+    const { trackEvent } = await import('./analytics');
+    trackEvent('tool_run', {
+      tool: 'ip_lookup',
+      surface: 'ip',
+      outcome: 'success',
+    });
+    trackEvent('partner_impression', {
+      label: 'test-provider',
+      section: 'partner-ip-result',
+    });
+    expect(sendBeacon).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('does nothing on the server', async () => {
     const { trackEvent } = await import('./analytics');
     expect(() => trackEvent('docs_viewed', { section: 'api' })).not.toThrow();

@@ -1,5 +1,8 @@
 'use client';
 
+import { useLocale, useMessages } from '@/lib/i18n';
+import { localePath, localeRoute } from '@/lib/locales';
+import en from '@/messages/en/shell.json';
 import React, { useState } from 'react';
 import {
   Menu,
@@ -34,19 +37,17 @@ interface MobileNavProps {
 }
 
 export const navItems = [
-  { href: '/', label: 'Home', icon: Home, page: 'home' },
-  { href: '/checker', label: 'Checker', icon: Fingerprint, page: 'checker' },
-  { href: '/ip', label: 'IP Risk', icon: Shield, page: 'ip' },
+  { href: '/', icon: Home, page: 'home' },
+  { href: '/checker', icon: Fingerprint, page: 'checker' },
+  { href: '/ip', icon: Shield, page: 'ip' },
   {
     href: '/fingerprint',
-    label: 'Signals',
     icon: Waypoints,
     page: 'fingerprint',
   },
-  { href: '/docs', label: 'Docs', icon: FileText, page: 'docs' },
+  { href: '/docs', icon: FileText, page: 'docs' },
   {
     href: '/playground',
-    label: 'Playground',
     icon: Code,
     page: 'playground',
   },
@@ -54,7 +55,6 @@ export const navItems = [
     ? [
         {
           href: '/proxy-providers',
-          label: 'Proxy providers',
           icon: Waypoints,
           page: 'proxy-providers',
         } as const,
@@ -62,12 +62,30 @@ export const navItems = [
     : []),
 ] as const;
 
+export function useNavigation() {
+  const { locale } = useLocale();
+  const t = useMessages('shell', en);
+  const items = navItems.map((item) => {
+    const route = localeRoute(item.href);
+    const href = route ? localePath(locale, route.section) : item.href;
+    const english = locale !== 'en' && href === item.href;
+    return {
+      ...item,
+      href,
+      label: t.nav[item.page] + (english ? ' (EN)' : ''),
+      english,
+    };
+  });
+  return { items, t, locale };
+}
+
 /**
  * Mobile navigation built on the Sheet (Radix Dialog) primitive so focus
  * trapping, Escape handling, aria-expanded, and focus return come from the
  * a11y primitive instead of a hand-rolled overlay.
  */
 export function MobileNav({ currentPage }: MobileNavProps) {
+  const { items, t } = useNavigation();
   const [open, setOpen] = useState(false);
 
   React.useEffect(() => {
@@ -88,19 +106,17 @@ export function MobileNav({ currentPage }: MobileNavProps) {
         <Button
           variant="ghost"
           size="icon"
-          className={DIRECTORY_LISTED ? 'xl:hidden' : 'md:hidden'}
-          aria-label="Open navigation menu"
+          className={DIRECTORY_LISTED ? 'xl:hidden' : 'lg:hidden'}
+          aria-label={t.open}
         >
           <Menu className="h-5 w-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-64">
-        <SheetTitle className="sr-only">Navigation</SheetTitle>
-        <SheetDescription className="sr-only">
-          Navigate between the CreepJS privacy tools and documentation.
-        </SheetDescription>
+      <SheetContent side="right" className="w-72 overflow-y-auto">
+        <SheetTitle className="sr-only">{t.navigation}</SheetTitle>
+        <SheetDescription className="sr-only">{t.guide}</SheetDescription>
         <nav className="mt-6 flex flex-col space-y-2">
-          {navItems.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.page;
 
@@ -109,10 +125,11 @@ export function MobileNav({ currentPage }: MobileNavProps) {
                 key={item.href}
                 asChild
                 variant={isActive ? 'default' : 'ghost'}
-                className="w-full justify-start"
+                className="w-full justify-start whitespace-normal text-start"
               >
                 <a
                   href={item.href}
+                  hrefLang={item.english ? 'en' : undefined}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => {
                     setOpen(false);
@@ -132,7 +149,7 @@ export function MobileNav({ currentPage }: MobileNavProps) {
 
           <div className="border-t pt-4">
             <div className="flex items-center justify-between px-3 py-2">
-              <span className="text-sm font-medium">Theme</span>
+              <span className="text-sm font-medium">{t.theme}</span>
               <ThemeToggle />
             </div>
           </div>

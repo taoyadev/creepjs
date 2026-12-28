@@ -1,27 +1,35 @@
 import React from 'react';
 import { Badge } from '@/components/ui/badge';
-import type { IpBatchResponse, IpBatchRow } from '@/lib/ip-batch';
+import { useMessages } from '@/lib/i18n';
+import en from '@/messages/en/ip.json';
+import {
+  batchFailureReason,
+  type IpBatchResponse,
+  type IpBatchRow,
+} from '@/lib/ip-batch';
 
 interface IpBatchResultsTableProps {
   response: IpBatchResponse;
   labelledBy: string;
 }
 
-function statusBadge(row: IpBatchRow) {
-  if (row.ok) return <Badge variant="success">Success</Badge>;
+function statusBadge(row: IpBatchRow, t: typeof en.batch) {
+  if (row.ok) return <Badge variant="success">{t.success}</Badge>;
   if (row.outcome === 'skipped') {
-    return <Badge variant="warning">Skipped</Badge>;
+    return <Badge variant="warning">{t.skipped}</Badge>;
   }
   if (row.outcome === 'invalid') {
-    return <Badge variant="outline">Invalid</Badge>;
+    return <Badge variant="outline">{t.invalid}</Badge>;
   }
-  return <Badge variant="destructive">Failed</Badge>;
+  return <Badge variant="destructive">{t.failed}</Badge>;
 }
 
 export function IpBatchResultsTable({
   response,
   labelledBy,
 }: IpBatchResultsTableProps) {
+  const messages = useMessages('ip', en);
+  const t = messages.batch;
   return (
     <div
       role="region"
@@ -29,30 +37,27 @@ export function IpBatchResultsTable({
       tabIndex={0}
       className="focus-visible:ring-ring max-w-full overflow-x-auto rounded-md border outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
     >
-      <table className="w-full min-w-[860px] border-collapse text-left text-sm">
-        <caption className="sr-only">
-          Batch IP lookup results with success, invalid, failed, and skipped
-          outcomes.
-        </caption>
+      <table className="w-full min-w-[860px] border-collapse text-start text-sm">
+        <caption className="sr-only">{t.caption}</caption>
         <thead className="bg-muted/50">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
-              IP address
+              {messages.address}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Status
+              {t.status}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Risk
+              {t.risk}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Network
+              {t.network}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Location
+              {t.location}
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
-              Details
+              {t.details}
             </th>
           </tr>
         </thead>
@@ -69,7 +74,7 @@ export function IpBatchResultsTable({
               >
                 {row.ip}
               </th>
-              <td className="px-4 py-3">{statusBadge(row)}</td>
+              <td className="px-4 py-3">{statusBadge(row, t)}</td>
               <td className="px-4 py-3">
                 {row.ok ? (
                   <span>
@@ -85,7 +90,7 @@ export function IpBatchResultsTable({
                   ? (row.data.network?.org ??
                     row.data.network?.owner ??
                     row.data.network?.asn ??
-                    'Unknown')
+                    t.unknown)
                   : '—'}
               </td>
               <td className="max-w-52 break-words px-4 py-3">
@@ -96,15 +101,20 @@ export function IpBatchResultsTable({
                       row.data.location?.country_code,
                     ]
                       .filter(Boolean)
-                      .join(', ') || 'Unknown'
+                      .join(', ') || t.unknown
                   : '—'}
               </td>
               <td className="max-w-72 break-words px-4 py-3">
                 {row.ok
-                  ? `${row.cached ? 'Cache hit' : 'Fresh lookup'} · ${
-                      row.data.score?.verdict ?? 'No verdict'
+                  ? `${row.cached ? t.cache : t.fresh} · ${
+                      row.data.score?.verdict ?? t.noVerdict
                     }`
-                  : row.error}
+                  : row.outcome === 'invalid'
+                    ? t.invalidInfo
+                    : row.outcome === 'skipped' &&
+                        response.abortedReason !== 'capacity'
+                      ? t.skippedInfo
+                      : batchFailureReason(response.abortedReason, t.reasons)}
               </td>
             </tr>
           ))}

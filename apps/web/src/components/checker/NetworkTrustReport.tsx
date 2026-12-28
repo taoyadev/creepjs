@@ -17,6 +17,9 @@ import {
   type TrustTone,
 } from '@/components/checker/network-trust-model';
 import { cn } from '@/lib/utils';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { localePath } from '@/lib/locales';
+import en from '@/messages/en/network.json';
 
 interface NetworkTrustReportProps {
   result: FingerprintResult;
@@ -35,30 +38,35 @@ export function NetworkTrustReport({
   ownIp,
   onRetryIp,
 }: NetworkTrustReportProps) {
-  const model = buildNetworkTrustModel(result, ownIp);
+  const t = useMessages('network', en);
+  const { locale, format } = useLocale();
+  const model = buildNetworkTrustModel(result, ownIp, t, format);
   const VerdictIcon = model.tone === 'review' ? AlertTriangle : CheckCircle2;
 
   return (
-    <section id="trust" className="section-anchor space-y-5">
+    <section
+      id="trust"
+      className="section-anchor space-y-5 [overflow-wrap:anywhere]"
+    >
       <Card className="overflow-hidden border-2">
         <CardHeader className="border-b">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div className="space-y-2">
               <p className="text-primary text-xs font-semibold uppercase tracking-wider">
-                Browser × network
+                {t.section}
               </p>
               <CardTitle className="flex items-center gap-2 text-2xl">
-                <Network className="h-6 w-6" aria-hidden="true" />
-                Network Trust Report
+                <Network className="h-6 w-6 shrink-0" aria-hidden="true" />
+                {t.title}
               </CardTitle>
             </div>
             <div
               className={cn(
-                'inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold',
+                'inline-flex w-fit max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-semibold',
                 TONE_STYLES[model.tone]
               )}
             >
-              <VerdictIcon className="h-4 w-4" aria-hidden="true" />
+              <VerdictIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
               {model.headline}
             </div>
           </div>
@@ -67,12 +75,12 @@ export function NetworkTrustReport({
           </p>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2" aria-live="polite">
             {model.dimensions.map((dimension) => (
               <article
                 key={dimension.label}
                 className={cn(
-                  'rounded-lg border p-4',
+                  'min-w-0 rounded-lg border p-4',
                   TONE_STYLES[dimension.tone]
                 )}
               >
@@ -90,8 +98,8 @@ export function NetworkTrustReport({
           <div className="grid gap-5 border-t pt-5 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="mb-2 flex items-center gap-2 font-semibold">
-                <Info className="h-4 w-4" aria-hidden="true" />
-                How to use this report
+                <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {t.how}
               </p>
               <ul className="text-muted-foreground space-y-1 text-sm leading-6">
                 {model.guidance.map((guidance) => (
@@ -99,27 +107,49 @@ export function NetworkTrustReport({
                 ))}
               </ul>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {ownIp.status === 'error' && (
-                <Button type="button" variant="outline" onClick={onRetryIp}>
-                  <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-                  Retry network context
-                </Button>
-              )}
-              {model.ip && (
-                <Button asChild>
-                  <a href={`/ip?q=${encodeURIComponent(model.ip.ip)}`}>
-                    Investigate this IP
+            <div className="min-w-0 space-y-2 lg:max-w-sm">
+              <p
+                id="network-action"
+                className="text-muted-foreground text-xs leading-5"
+              >
+                {model.ip ? t.linkDisclosure : t.disclosure}
+              </p>
+              {model.ip ? (
+                <Button asChild className="max-w-full whitespace-normal">
+                  <a
+                    aria-describedby="network-action"
+                    href={`${localePath(locale, 'ip')}?q=${encodeURIComponent(model.ip.ip)}`}
+                  >
+                    {t.investigate}
                   </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="max-w-full whitespace-normal"
+                  aria-describedby="network-action"
+                  disabled={ownIp.status === 'loading'}
+                  onClick={onRetryIp}
+                >
+                  {ownIp.status === 'error' && (
+                    <RefreshCw
+                      className="mr-2 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                  {ownIp.status === 'idle'
+                    ? t.detect
+                    : ownIp.status === 'loading'
+                      ? t.loading
+                      : t.retry}
                 </Button>
               )}
             </div>
           </div>
 
           <p className="text-muted-foreground border-t pt-4 text-xs leading-5">
-            This is a transparent diagnostic summary. It does not identify a
-            person, prove that a session is safe, or estimate a probability of
-            fraud.
+            {t.limits}
           </p>
         </CardContent>
       </Card>

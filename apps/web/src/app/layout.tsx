@@ -9,7 +9,11 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { PWARegister } from '@/components/PWARegister';
 import { Footer } from '@/components/Footer';
 import { DynamicHeader } from '@/components/DynamicHeader';
-import { EnglishFooter } from '@/components/localized/Navigation';
+import { ShellProvider } from '@/lib/i18n';
+import { getMessages } from '@/lib/catalog';
+import { localeCodes, registry, sections } from '@/lib/locales';
+import { ShellText } from '@/components/ShellText';
+import { FEATURED_FINGERPRINT_ROUTES } from '@/lib/seo-routes';
 import { ThemeScript } from '@/components/ThemeScript';
 import { SponsorRail } from '@/components/partners/SponsorRails';
 
@@ -33,6 +37,16 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const shells = Object.fromEntries(
+    localeCodes
+      .filter((locale) =>
+        sections.some((section) => registry[locale].routes[section] === 'live')
+      )
+      .map((locale) => [locale, getMessages(locale, 'shell')])
+  );
+  const featured = FEATURED_FINGERPRINT_ROUTES.slice(0, 4).map(
+    ({ slug, name }) => ({ slug, name })
+  );
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -59,43 +73,47 @@ export default function RootLayout({
       </head>
       <body className={inter.className}>
         <ThemeProvider>
-          <div className="flex min-h-screen flex-col">
-            <a href="#main-content" className="skip-link">
-              Skip to main content
-            </a>
-            {/* Global Header - Loads First */}
-            <DynamicHeader />
+          <ShellProvider shells={shells}>
+            <div className="flex min-h-screen flex-col">
+              <a href="#main-content" className="skip-link">
+                <ShellText name="skip" />
+              </a>
+              {/* Global Header - Loads First */}
+              <DynamicHeader />
 
-            {/* Sponsor rails only appear at 1440px+, beside the page. */}
-            <div className="flex min-w-0 flex-1 min-[1440px]:gap-6 min-[1440px]:px-4">
-              {/* App Router preserves route-level loading boundaries. Keep the
+              {/* Sponsor rails only appear at 1440px+, beside the page. */}
+              <div className="flex min-w-0 flex-1 min-[1440px]:gap-6 min-[1440px]:px-4">
+                {/* App Router preserves route-level loading boundaries. Keep the
                   server-rendered page shell mounted while client islands suspend. */}
-              <main id="main-content" tabIndex={-1} className="min-w-0 flex-1">
-                <noscript>
-                  <p
-                    lang="en"
-                    className="container mx-auto border-b px-4 py-3 text-sm"
-                  >
-                    Live checks, filters, and copy controls require JavaScript.
-                    You can still read signal methods, documentation, and
-                    policies.
-                  </p>
-                </noscript>
-                {children}
-              </main>
-              <SponsorRail side="left" />
-              <SponsorRail side="right" />
-            </div>
+                <main
+                  id="main-content"
+                  tabIndex={-1}
+                  className="min-w-0 flex-1"
+                >
+                  <noscript>
+                    <p className="container mx-auto border-b px-4 py-3 text-sm">
+                      <ShellText name="noJS" />
+                    </p>
+                  </noscript>
+                  {children}
+                </main>
+                <SponsorRail side="left" />
+                <SponsorRail side="right" />
+              </div>
 
-            {/* Global Footer - Loads First */}
-            <EnglishFooter>
-              <Footer />
-            </EnglishFooter>
-          </div>
-          {/* Toast notifications */}
-          <Toaster position="top-right" expand={false} richColors closeButton />
-          {/* PWA Registration */}
-          <PWARegister />
+              {/* Global Footer - Loads First */}
+              <Footer featured={featured} />
+            </div>
+            {/* Toast notifications */}
+            <Toaster
+              position="top-right"
+              expand={false}
+              richColors
+              closeButton
+            />
+            {/* PWA Registration */}
+            <PWARegister />
+          </ShellProvider>
         </ThemeProvider>
         {/* Cloudflare Web Analytics - Privacy-first, no cookies */}
         <CloudflareAnalytics />

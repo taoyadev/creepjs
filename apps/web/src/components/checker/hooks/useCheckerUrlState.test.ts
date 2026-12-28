@@ -39,11 +39,24 @@ describe('checker URL state', () => {
   });
 
   it('serializes an honest snapshot and preserves the selected tab', () => {
-    const next = setCheckerSnapshot('?tab=media', {
-      fingerprintId: 'abc123',
-      coverage: 92.45,
-      baselineCount: 18.9,
-    });
+    const next = setCheckerSnapshot(
+      '?tab=media&token=ignored&q=private&fp=old',
+      {
+        fingerprintId: 'abc123',
+        coverage: 92.45,
+        baselineCount: 18.9,
+      }
+    );
     expect(next).toBe('?tab=media&fp=abc123&cov=92.5&b=18');
+  });
+
+  it('excludes unrecognized fields and invalid tabs, but preserves zero observations', () => {
+    expect(
+      setCheckerSnapshot('?tab=secret&ip=example&b=2', {
+        fingerprintId: 'example',
+        coverage: 0,
+        baselineCount: 0,
+      })
+    ).toBe('?fp=example&cov=0.0&b=0');
   });
 });

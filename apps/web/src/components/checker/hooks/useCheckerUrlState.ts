@@ -63,7 +63,9 @@ export function setCheckerSnapshot(
   search: string,
   snapshot: SharedCheckerSnapshot
 ) {
-  const params = new URLSearchParams(search);
+  // A shared report carries only the selected tab and disclosed fields.
+  const { tab } = parseCheckerUrl(search);
+  const params = new URLSearchParams(setCheckerTab('', tab));
   params.set('fp', snapshot.fingerprintId);
   if (snapshot.coverage === null) {
     params.delete('cov');
@@ -108,6 +110,7 @@ export function useCheckerUrlState() {
     if (typeof window === 'undefined') return '';
     const url = new URL(window.location.href);
     url.search = setCheckerSnapshot(url.search, snapshot);
+    url.hash = '';
     return url.toString();
   }, []);
 

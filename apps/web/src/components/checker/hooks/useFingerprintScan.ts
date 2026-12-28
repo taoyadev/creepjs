@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { collectFingerprint, type FingerprintResult } from '@creepjs/core';
+import { ApiError } from '@/lib/api-client';
 import { trackEvent } from '@/lib/analytics';
 import {
+  buildBaselineQuery,
   fetchBaseline,
   type BaselineResponse,
 } from '@/lib/uniqueness-baseline';
@@ -18,18 +20,22 @@ import {
 } from '@/components/checker/scanProgressState';
 import { scheduleIdle } from '@/lib/schedule-idle';
 
+type ComparisonFailure =
+  | { reason: 'quota'; retryAfter: number | null }
+  | { reason: 'timeout' | 'failed' | 'missing' | 'invalid' };
+
 export interface FingerprintScan {
   fingerprint: FingerprintResult | null;
   baseline: BaselineResponse | null;
   progress: CollectionProgress;
   status: FingerprintScanStatus;
-  error: string | null;
+  comparisonFailure: ComparisonFailure | null;
   scan: () => Promise<void>;
   baselineStatus: 'idle' | 'loading' | 'ready' | 'error';
   compareBaseline: () => Promise<void>;
 }
 
-export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
+export function useFingerprintScan(): FingerprintScan {
   const [fingerprint, setFingerprint] = useState<FingerprintResult | null>(
     null
   );
@@ -38,7 +44,8 @@ export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
     INITIAL_SCAN_PROGRESS
   );
   const [status, setStatus] = useState<FingerprintScanStatus>('loading');
-  const [error, setError] = useState<string | null>(null);
+  const [comparisonFailure, setComparisonFailure] =
+    useState<ComparisonFailure | null>(null);
   const runId = useRef(0);
   const [baselineStatus, setBaselineStatus] = useState<
     'idle' | 'loading' | 'ready' | 'error'
@@ -48,7 +55,7 @@ export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
   const scan = useCallback(async () => {
     const currentRun = ++runId.current;
     setStatus('loading');
-    setError(null);
+    setComparisonFailure(null);
     setBaseline(null);
     baselineRequest.current?.abort();
     setBaselineStatus('idle');
@@ -72,43 +79,52 @@ export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
       setFingerprint(result);
       setStatus('ready');
 
-      if (reportRun)
-        trackEvent('tool_run', {
-          tool: 'fingerprint_scan',
-          surface: 'checker',
-          outcome: 'success',
-        });
-    } catch (scanError) {
+      trackEvent('tool_run', {
+        tool: 'fingerprint_scan',
+        surface: 'checker',
+        outcome: 'success',
+      });
+    } catch {
       if (runId.current !== currentRun) return;
-      console.error('Error collecting fingerprint:', scanError);
-      if (reportRun)
-        trackEvent('tool_run', {
-          tool: 'fingerprint_scan',
-          surface: 'checker',
-          outcome: 'error',
-        });
-      setError(
-        'Fingerprint collection failed. Your browser may block a required API.'
-      );
+      trackEvent('tool_run', {
+        tool: 'fingerprint_scan',
+        surface: 'checker',
+        outcome: 'error',
+      });
       setStatus('error');
     }
-  }, [reportRun]);
+  }, []);
 
   const compareBaseline = useCallback(async () => {
-    if (!fingerprint || status !== 'ready') return;
+    if (!fingerprint || status === 'loading') return;
     baselineRequest.current?.abort();
     const controller = new AbortController();
     baselineRequest.current = controller;
     const currentRun = runId.current;
     setBaselineStatus('loading');
+    setComparisonFailure(null);
     try {
       const response = await fetchBaseline(fingerprint, controller.signal);
       if (controller.signal.aborted || currentRun !== runId.current) return;
       setBaseline(response);
+      if (!response) {
+        setComparisonFailure({
+          reason: buildBaselineQuery(fingerprint) ? 'invalid' : 'missing',
+        });
+      }
       setBaselineStatus(response ? 'ready' : 'error');
-    } catch {
-      if (!controller.signal.aborted && currentRun === runId.current)
-        setBaselineStatus('error');
+    } catch (error) {
+      if (controller.signal.aborted || currentRun !== runId.current) return;
+      if (error instanceof ApiError && error.status === 429) {
+        setComparisonFailure({ reason: 'quota', retryAfter: error.retryAfter });
+      } else if (error instanceof ApiError && error.status === 408) {
+        setComparisonFailure({ reason: 'timeout' });
+      } else {
+        setComparisonFailure({
+          reason: error instanceof SyntaxError ? 'invalid' : 'failed',
+        });
+      }
+      setBaselineStatus('error');
     }
   }, [fingerprint, status]);
 
@@ -128,7 +144,7 @@ export function useFingerprintScan({ reportRun = true } = {}): FingerprintScan {
     baseline,
     progress,
     status,
-    error,
+    comparisonFailure,
     scan,
     baselineStatus,
     compareBaseline,

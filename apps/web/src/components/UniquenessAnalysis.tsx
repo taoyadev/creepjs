@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { comparisonGuide } from '@/lib/comparison-guide';
 import { LockKeyhole, Shield, Users } from 'lucide-react';
 import {
   Card,
@@ -11,55 +10,66 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
 import {
   getBaselineProgress,
-  labelForBaselineComponent,
   summarizeBaseline,
   type BaselineResponse,
 } from '@/lib/uniqueness-baseline';
+import en from '@/messages/en/network.json';
+import checker from '@/messages/en/checker.json';
+import cards from '@/messages/en/cards.json';
 
 interface UniquenessAnalysisProps {
   baseline: BaselineResponse | null;
 }
 
 export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
+  const { format } = useLocale();
+  const t = useMessages('network', en).sample;
+  const guide = useMessages('checker', checker).guide;
+  const names = useMessages('cards', cards).collectors;
   const progress = getBaselineProgress(baseline);
+  const total = progress.sampleCount.toLocaleString(format);
+  const threshold = progress.threshold.toLocaleString(format);
+  const percent = (value: number) =>
+    (value / 100).toLocaleString(format, { style: 'percent' });
 
   if (baseline && progress.warming) {
     return (
       <Card className="border-primary/20 bg-primary/5" aria-live="polite">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" aria-hidden="true" />
-            Baseline warming up ({progress.sampleCount}/{progress.threshold})
+            <Users className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {interpolate(t.warming, { total, threshold })}
           </CardTitle>
           <CardDescription>
-            Rarity estimates need at least {progress.threshold} recorded API
-            submissions, including {progress.threshold} matches for each trait
-            shown.
+            {interpolate(t.threshold, { threshold })}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Progress
-            label="Recorded API submissions toward the comparison threshold"
+            label={t.progress}
             value={progress.sampleCount}
             max={progress.threshold}
           />
           <p className="text-muted-foreground text-sm leading-6">
-            You can still inspect this scan and compare it with your local
-            history. Neither adds to this sample.
+            {t.warmingDetail}
           </p>
         </CardContent>
       </Card>
     );
   }
 
-  const summary = summarizeBaseline(baseline);
+  const summary = summarizeBaseline(baseline, names);
+  // Empty estimates and estimates rejected by the shared validator describe
+  // different outcomes. Retain any valid groups in a partial response.
+  const invalid = baseline && (!summary || summary.invalid);
   if (!summary || (!summary.estimates.length && !summary.withheld.length)) {
     return (
       <p role="status" className="text-muted-foreground text-sm">
-        No comparable traits were returned. Your local report is still
-        available.
+        {invalid ? t.invalid : t.empty}
       </p>
     );
   }
@@ -67,43 +77,40 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
   const { estimates, withheld } = summary;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 [overflow-wrap:anywhere]">
+      {invalid && (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t.invalid}
+        </p>
+      )}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" aria-hidden="true" />
-            API submission sample
+            <Shield className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t.title}
           </CardTitle>
           <CardDescription>
-            {comparisonGuide.sample}
-            {estimates.length > 0 && (
-              <>
-                {' '}
-                Rarity is 100% minus the share of submissions matching a trait’s
-                group. The average covers only the traits shown below.
-              </>
-            )}
+            {guide.sample}
+            {estimates.length > 0 && ` ${t.meaning}`}
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
           <div className="bg-muted/50 rounded-lg p-4">
-            <div className="text-muted-foreground text-sm">API submissions</div>
+            <div className="text-muted-foreground text-sm">{t.submissions}</div>
+            <div className="mt-1 text-2xl font-bold">{total}</div>
+          </div>
+          <div className="bg-muted/50 rounded-lg p-4">
+            <div className="text-muted-foreground text-sm">{t.traits}</div>
             <div className="mt-1 text-2xl font-bold">
-              {progress.sampleCount}
+              {estimates.length.toLocaleString(format)}
             </div>
           </div>
           <div className="bg-muted/50 rounded-lg p-4">
-            <div className="text-muted-foreground text-sm">
-              Comparable traits
-            </div>
-            <div className="mt-1 text-2xl font-bold">{estimates.length}</div>
-          </div>
-          <div className="bg-muted/50 rounded-lg p-4">
-            <div className="text-muted-foreground text-sm">Average rarity</div>
+            <div className="text-muted-foreground text-sm">{t.average}</div>
             <div className="mt-1 text-2xl font-bold">
               {summary.rarityPercent === null
-                ? 'Withheld'
-                : `${summary.rarityPercent}%`}
+                ? t.withheld
+                : percent(summary.rarityPercent)}
             </div>
           </div>
         </CardContent>
@@ -116,19 +123,23 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
             return (
               <Card key={estimate.component}>
                 <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <CardTitle className="text-base">
-                      {labelForBaselineComponent(estimate.component)}
+                      {names[estimate.component]}
                     </CardTitle>
                     <span className="text-primary text-sm font-bold">
-                      {rarityPercent}% rarity
+                      {interpolate(t.rarity, {
+                        percent: percent(rarityPercent),
+                      })}
                     </span>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <p className="text-muted-foreground text-sm">
-                    {estimate.sampleSize} matches in {progress.sampleCount} API
-                    submissions.
+                    {interpolate(t.matches, {
+                      matches: estimate.sampleSize.toLocaleString(format),
+                      total,
+                    })}
                   </p>
                 </CardContent>
               </Card>
@@ -144,8 +155,10 @@ export function UniquenessAnalysis({ baseline }: UniquenessAnalysisProps) {
               aria-hidden="true"
             />
             <p className="text-muted-foreground text-sm leading-6">
-              Withheld for {withheld.join(', ')} because each group has fewer
-              than {progress.threshold} matches. The exact counts are hidden.
+              {interpolate(t.hidden, {
+                traits: new Intl.ListFormat(format).format(withheld),
+                threshold,
+              })}
             </p>
           </CardContent>
         </Card>

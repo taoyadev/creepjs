@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { CopyButton } from '@/components/CopyButton';
 import { FingerprintGlyph } from '@/components/home/FingerprintGlyph';
 import {
-  SIGNAL_ROWS,
+  signalRows,
   describeCoverage,
   describeScanHeadline,
 } from '@/components/home/fingerprint-summary';
@@ -15,6 +15,10 @@ import { useLazyFingerprintScan } from '@/components/home/useLazyFingerprintScan
 import { trackEvent } from '@/lib/analytics';
 import { signalJson } from '@/lib/signal-result';
 import { cn } from '@/lib/utils';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { localePath } from '@/lib/locales';
+import { useProgressLabel } from '@/lib/progress-label';
+import en from '@/messages/en/home.json';
 
 /**
  * The homepage's first task: a full local scan that starts once the page is
@@ -25,16 +29,21 @@ export function HomeFingerprintScan() {
   const { status, result, progress, scan } = useLazyFingerprintScan({
     autoStart: true,
   });
+  const { locale, format } = useLocale();
+  const home = useMessages('home', en);
+  const t = home.scan;
+  const rows = useMemo(() => signalRows(home, format), [home, format]);
+  const collector = useProgressLabel(progress.currentCollector);
   const scanning = status === 'loading';
   const failed = status === 'error';
   const completed = new Set(progress.completedCollectors);
   const json = useMemo(() => (result ? signalJson(result.data) : ''), [result]);
   const statusText = scanning
     ? result
-      ? 'Scanning again. The previous result stays until it finishes.'
-      : 'Scanning this browser…'
+      ? t.refreshing
+      : t.checking
     : !failed && result
-      ? describeScanHeadline(result)
+      ? describeScanHeadline(result, home.summary)
       : '';
 
   return (
@@ -54,13 +63,13 @@ export function HomeFingerprintScan() {
               id="home-scan-title"
               className="text-muted-foreground text-sm font-medium"
             >
-              Your fingerprint ID
+              {t.id}
             </h2>
             {result && (
               <CopyButton
                 value={result.fingerprintId}
-                ariaLabel="Copy fingerprint ID"
-                successMessage="Fingerprint ID copied"
+                ariaLabel={t.copy}
+                successMessage={t.copied}
                 onCopied={() =>
                   trackEvent('fingerprint_copied', { surface: 'home' })
                 }
@@ -71,29 +80,25 @@ export function HomeFingerprintScan() {
             {result ? (
               <code
                 id="home-fingerprint-id"
+                dir="ltr"
                 className="min-w-0 break-all font-mono text-base font-semibold leading-tight sm:text-2xl"
               >
                 {result.fingerprintId}
               </code>
             ) : failed ? (
-              <p className="text-muted-foreground text-sm">
-                No ID was computed.
-              </p>
+              <p className="text-muted-foreground text-sm">{t.missingId}</p>
             ) : (
               <>
                 <span
                   className="bg-primary/10 block h-7 w-full max-w-[17rem] animate-pulse rounded-md"
                   aria-hidden="true"
                 />
-                <span className="sr-only">
-                  The ID appears when the scan finishes.
-                </span>
+                <span className="sr-only">{t.pendingId}</span>
               </>
             )}
           </div>
           <p className="text-muted-foreground mt-2 text-xs leading-5">
-            Derived from this browser&apos;s setup, without cookies. It is not a
-            uniqueness score.
+            {t.meaning}
           </p>
         </div>
       </div>
@@ -109,14 +114,11 @@ export function HomeFingerprintScan() {
           {failed ? (
             <div role="alert" className="space-y-1">
               <p className="text-destructive text-sm font-semibold">
-                {result
-                  ? 'The new scan could not finish.'
-                  : 'The scan could not finish.'}
+                {result ? t.failedAgain : t.failed}
               </p>
               <p className="text-muted-foreground text-xs leading-5">
-                {result ? 'The previous result is still shown. ' : ''}A privacy
-                setting or an unsupported browser API may have stopped it. Run
-                it again or open the full report.
+                {result && <>{t.retained} </>}
+                {t.recovery}
               </p>
             </div>
           ) : (
@@ -124,7 +126,7 @@ export function HomeFingerprintScan() {
               {scanning ? (
                 <div className="space-y-1.5">
                   <Progress
-                    label="Fingerprint scan progress"
+                    label={t.progress}
                     value={progress.current}
                     max={progress.total}
                   />
@@ -132,10 +134,8 @@ export function HomeFingerprintScan() {
                     className="text-muted-foreground flex justify-between gap-4 text-xs"
                     aria-hidden="true"
                   >
-                    <span className="truncate">
-                      {progress.total > 1
-                        ? progress.currentCollector
-                        : 'Loading the collectors'}
+                    <span className="min-w-0">
+                      {progress.total > 1 ? collector : t.loading}
                     </span>
                     {progress.total > 1 && (
                       <span className="shrink-0 tabular-nums">
@@ -147,7 +147,7 @@ export function HomeFingerprintScan() {
               ) : (
                 result && (
                   <p className="text-muted-foreground text-xs leading-5">
-                    {describeCoverage(result)}
+                    {describeCoverage(result, home.summary, format)}
                   </p>
                 )
               )}
@@ -158,7 +158,7 @@ export function HomeFingerprintScan() {
           type="button"
           variant="outline"
           size="sm"
-          className="self-start"
+          className="max-w-full self-start whitespace-normal"
           onClick={() => void scan()}
           disabled={scanning}
         >
@@ -169,19 +169,19 @@ export function HomeFingerprintScan() {
             )}
             aria-hidden="true"
           />
-          {scanning ? 'Scanning' : 'Run again'}
+          {scanning ? t.scanning : t.rerun}
         </Button>
       </div>
 
       <dl aria-busy={scanning} className="bg-border grid gap-px sm:grid-cols-2">
-        {SIGNAL_ROWS.map((row) => {
+        {rows.map((row) => {
           const collected =
             scanning && row.collectors.every((key) => completed.has(key));
           let value: React.ReactNode;
           if (result) {
             value = row.read(result.data) ?? (
               <span className="text-muted-foreground font-normal">
-                Not returned
+                {t.missing}
               </span>
             );
           } else if (failed) {
@@ -194,7 +194,7 @@ export function HomeFingerprintScan() {
                 >
                   —
                 </span>
-                <span className="sr-only">No value</span>
+                <span className="sr-only">{t.noValue}</span>
               </>
             );
           } else {
@@ -204,7 +204,7 @@ export function HomeFingerprintScan() {
                   className="bg-muted block h-5 w-2/3 animate-pulse rounded"
                   aria-hidden="true"
                 />
-                <span className="sr-only">Waiting for the scan</span>
+                <span className="sr-only">{t.waiting}</span>
               </>
             );
           }
@@ -227,30 +227,31 @@ export function HomeFingerprintScan() {
         })}
       </dl>
 
-      <div className="flex flex-col gap-2 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <Button asChild>
-          <a href="/checker">
-            Open the full report
+      <div className="flex flex-col gap-2 border-t px-5 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
+        <Button asChild className="whitespace-normal text-center">
+          <a href={localePath(locale, 'checker')}>
+            {t.open}
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
           </a>
         </Button>
         <a
-          href="/fingerprint"
+          href={localePath(locale, 'fingerprint')}
           className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
         >
-          What each signal means
+          {t.help}
         </a>
       </div>
 
       <details className="border-t">
         <summary className="cursor-pointer px-5 py-3 text-sm font-medium sm:px-6">
-          Inspect all collected values
+          {t.inspect}
         </summary>
         {json ? (
           <>
             <pre
               role="region"
-              aria-label="All collected values"
+              dir="ltr"
+              aria-label={t.values}
               tabIndex={0}
               className="bg-muted max-h-72 max-w-full overflow-auto px-5 py-3 text-xs sm:px-6"
             >
@@ -259,14 +260,15 @@ export function HomeFingerprintScan() {
             <div className="px-5 py-3 sm:px-6">
               <CopyButton
                 value={json}
-                label="Copy collector JSON"
+                label={t.copyJson}
+                className="max-w-full whitespace-normal"
                 variant="outline"
               />
             </div>
           </>
         ) : (
           <p className="text-muted-foreground px-5 pb-4 text-sm sm:px-6">
-            The values appear here when the scan finishes.
+            {t.pending}
           </p>
         )}
       </details>

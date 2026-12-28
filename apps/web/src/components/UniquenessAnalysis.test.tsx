@@ -1,6 +1,13 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { MessagesProvider } from '@/lib/i18n';
+import zhNetwork from '@/messages/zh/network.json';
+import zhChecker from '@/messages/zh/checker.json';
+import zhCards from '@/messages/zh/cards.json';
+import ruNetwork from '@/messages/ru/network.json';
+import ruChecker from '@/messages/ru/checker.json';
+import ruCards from '@/messages/ru/cards.json';
 import { UniquenessAnalysis } from './UniquenessAnalysis';
 
 describe('UniquenessAnalysis', () => {
@@ -84,4 +91,58 @@ describe('UniquenessAnalysis', () => {
     expect(withheld).toContain('fewer than 20 matches');
     expect(withheld).not.toMatch(/\d+%|\b0 matches/);
   });
+
+  it.each([
+    {
+      locale: 'zh' as const,
+      messages: { network: zhNetwork, checker: zhChecker, cards: zhCards },
+    },
+    {
+      locale: 'ru' as const,
+      messages: { network: ruNetwork, checker: ruChecker, cards: ruCards },
+    },
+  ])(
+    'keeps valid, withheld and invalid traits distinct in $locale',
+    ({ locale, messages }) => {
+      const html = renderToStaticMarkup(
+        <MessagesProvider locale={locale} messages={messages}>
+          <UniquenessAnalysis
+            baseline={{
+              totalSamples: 200,
+              kAnonThreshold: 20,
+              estimates: {
+                screen: {
+                  component: 'screen',
+                  bucket: 'group',
+                  sampleSize: 20,
+                  rarity: 0.1,
+                  suppressed: false,
+                },
+                fonts: {
+                  component: 'fonts',
+                  bucket: 'group',
+                  sampleSize: null,
+                  rarity: null,
+                  suppressed: true,
+                },
+                timezone: {
+                  component: 'timezone',
+                  bucket: 'group',
+                  sampleSize: 20,
+                  rarity: 0.2,
+                  suppressed: false,
+                },
+              },
+            }}
+          />
+        </MessagesProvider>
+      );
+      expect(html).toMatch(/90\s*%/);
+      expect(html).toContain(messages.checker.guide.sample);
+      expect(html).toContain(messages.cards.collectors.screen);
+      expect(html).toContain(messages.cards.collectors.fonts);
+      expect(html).toContain(messages.network.sample.invalid);
+      expect(html).not.toMatch(/80\s*%|Withheld|Fonts|Screen/);
+    }
+  );
 });

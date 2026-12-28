@@ -24,6 +24,7 @@ import {
   type AnalyticsEventProps,
   type AnalyticsPropName,
 } from '@creepjs/core/analytics-events';
+import { localeRoute } from './locales';
 import { apiUrl } from '@/lib/api-client';
 
 export type { AnalyticsEventName, AnalyticsEventProps };
@@ -101,6 +102,15 @@ export function trackEvent<N extends AnalyticsEventName>(
   if (typeof window === 'undefined') return;
 
   try {
+    // The translated pilot has no product-event contract. Sharing the
+    // English controls must not silently add new reporting surfaces.
+    const route = localeRoute(window.location.pathname);
+    if (
+      route &&
+      route.locale !== 'en' &&
+      (props as Partial<EventPayload['props']>).section !== 'partner-sidebar'
+    )
+      return;
     const payload: EventPayload = {
       name,
       path: normalizeAnalyticsPath(window.location.pathname) ?? '/',
