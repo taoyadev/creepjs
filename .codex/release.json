@@ -30,8 +30,8 @@
   ],
   "deploy": [
     {
-      "name": "Publish the checker stylesheet through protected Web CI",
-      "argv": ["./deploy-direct.sh", "checker-css"]
+      "name": "Publish API and Web through protected GitHub Actions",
+      "argv": ["./deploy-direct.sh", "all"]
     }
   ],
   "verify": [
@@ -98,8 +98,8 @@
     ],
     "deploy": [
       {
-        "name": "publish the exact web commit through protected GitHub Actions",
-        "argv": ["./deploy-direct.sh", "web"]
+        "name": "Publish API and Web through protected GitHub Actions",
+        "argv": ["./deploy-direct.sh", "all"]
       }
     ],
     "verify": [
