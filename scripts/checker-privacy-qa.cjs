@@ -10,8 +10,9 @@ let stage = 'target selection';
 
 async function check() {
   assert.ok(process.env.OPENCLAW_ARTIFACT_DIR);
-  assert.ok(['--preview', '--canonical'].includes(mode));
-  const live = mode === '--canonical';
+  const cssOnly = mode === '--canonical-css';
+  assert.ok(cssOnly || ['--preview', '--canonical'].includes(mode));
+  const live = cssOnly || mode === '--canonical';
   const base = new URL(
     live ? 'https://creepjs.org' : process.env.OPENCLAW_PREVIEW_URL
   );
@@ -21,6 +22,7 @@ async function check() {
   const browser = await chromium.connectOverCDP('http://localhost:9222');
   const context = await browser.newContext({
     serviceWorkers: 'block',
+    javaScriptEnabled: !cssOnly,
     reducedMotion: 'reduce',
     acceptDownloads: false,
   });
@@ -54,11 +56,51 @@ async function check() {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(30000);
+    const sheets = [];
+    if (cssOnly) {
+      page.on('response', (response) => {
+        if (response.request().resourceType() === 'stylesheet')
+          sheets.push(response);
+      });
+    }
     stage = 'load checker';
     const response = await page.goto(new URL('/checker', base).href, {
       waitUntil: 'domcontentloaded',
     });
     assert.ok(response?.ok());
+    stage = 'check SDK release bytes';
+    const sdk = await context.request.get(new URL('/sdk.js', base).href);
+    assert.ok(sdk.ok());
+    assert.ok(
+      (await sdk.body()).equals(
+        fs.readFileSync('packages/sdk/dist/creepjs.umd.js')
+      )
+    );
+    console.log('SDK matches the tested bundle.');
+
+    if (cssOnly) {
+      stage = 'verify the static checker stylesheet';
+      await page.waitForLoadState('load');
+      assert.equal(new URL(page.url()).pathname, '/checker');
+      assert.equal(attempts, 0);
+      assert.equal(submissions, 0);
+      assert.ok(await page.locator('#comparison-guide').isVisible());
+      assert.ok(!(await page.locator('#scan').isVisible()));
+      const html = fs.readFileSync('apps/web/out/checker.html', 'utf8');
+      const paths = [
+        ...html.matchAll(/href="(\/_next\/static\/css\/[a-f0-9]+\.css)"/g),
+      ];
+      const local = paths
+        .map(([, file]) => fs.readFileSync('apps/web/out' + file))
+        .find((file) => file.includes('.collector-grid'));
+      assert.ok(local);
+      const published = await Promise.all(sheets.map((sheet) => sheet.body()));
+      assert.ok(published.some((file) => file.equals(local)));
+      console.log(
+        'Canonical checker stylesheet matches the tested export with JavaScript disabled.'
+      );
+      return;
+    }
     const panel = page.locator('section[aria-labelledby="population-title"]');
     const compare = panel.getByRole('button', {
       name: 'Compare with population',
@@ -87,16 +129,6 @@ async function check() {
     console.log(
       'Checker passed: no automatic submissions or comparisons; local report usable after blocked comparison.'
     );
-
-    stage = 'check SDK release bytes';
-    const sdk = await context.request.get(new URL('/sdk.js', base).href);
-    assert.ok(sdk.ok());
-    assert.ok(
-      (await sdk.body()).equals(
-        fs.readFileSync('packages/sdk/dist/creepjs.umd.js')
-      )
-    );
-    console.log('SDK matches the tested bundle.');
   } finally {
     await context.close();
   }

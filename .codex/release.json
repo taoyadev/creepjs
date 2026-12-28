@@ -30,20 +30,20 @@
   ],
   "deploy": [
     {
-      "name": "Publish API and Web through protected GitHub Actions",
-      "argv": ["./deploy-direct.sh", "all"]
+      "name": "Publish the checker stylesheet through protected Web CI",
+      "argv": ["./deploy-direct.sh", "checker-css"]
     }
   ],
   "verify": [
     {
-      "name": "Verify the canonical checker and SDK after both workflows",
+      "name": "Verify the canonical stylesheet and SDK without running a scan",
       "argv": [
         "openclaw-ops",
         "e2e",
         "--project",
         "creepjs-comparison",
         "--cmd",
-        "node scripts/checker-privacy-qa.cjs --canonical"
+        "node scripts/checker-privacy-qa.cjs --canonical-css"
       ]
     }
   ],
