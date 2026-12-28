@@ -9,6 +9,7 @@
  */
 
 import type { Metadata } from 'next';
+import { languagesFor, localeRoute } from './locales';
 import { GUIDE_DATE } from './comparison-guide';
 
 // Base URL from environment variable with fallback
@@ -127,6 +128,7 @@ export function generateMetadata({
     // Canonical URL
     alternates: {
       canonical: canonicalUrl,
+      languages: languagesFor(path, SITE_CONFIG.url),
       ...(markdown && {
         types: { 'text/markdown': SITE_CONFIG.url + markdown },
       }),
@@ -155,7 +157,9 @@ export function generateMetadata({
     // Open Graph
     openGraph: {
       type: 'website',
-      locale: 'en_US',
+      locale: ({ en: 'en_US', zh: 'zh_CN', ru: 'ru_RU' } as const)[
+        localeRoute(path)?.locale ?? 'en'
+      ],
       url: canonicalUrl,
       title: socialTitle,
       description: pageDescription,

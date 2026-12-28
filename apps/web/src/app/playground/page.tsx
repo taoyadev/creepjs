@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Code, KeyRound, Terminal } from 'lucide-react';
 
 import { PlaygroundApp } from '@/components/playground/PlaygroundApp';
@@ -96,13 +95,13 @@ export default function PlaygroundPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="outline">
-              <Link href="/docs">
+              <a href="/docs">
                 <Code className="mr-2 h-4 w-4" aria-hidden="true" />
                 Read API docs
-              </Link>
+              </a>
             </Button>
             <Button asChild>
-              <Link href="/checker">Run the checker</Link>
+              <a href="/checker">Run the checker</a>
             </Button>
           </div>
         </section>

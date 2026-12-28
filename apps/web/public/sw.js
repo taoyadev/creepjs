@@ -114,6 +114,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // A stale App Router payload can open a .txt file after a deploy.
+  // Leave Flight requests and genuine text documents to the network.
+  if (request.headers.get('RSC') === '1' || url.searchParams.has('_rsc')) {
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
     return;

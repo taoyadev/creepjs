@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import {
   FEATURED_FINGERPRINT_ROUTES,
   STATIC_SEO_ROUTES,
@@ -36,7 +35,7 @@ export function SeoInternalLinks({
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {staticLinks.map((route) => (
-                <Link
+                <a
                   key={route.path}
                   href={route.path}
                   className="bg-muted/20 hover:bg-muted/40 rounded-md border p-4 transition-colors"
@@ -45,7 +44,7 @@ export function SeoInternalLinks({
                   <span className="text-muted-foreground mt-1 block text-sm leading-5">
                     {route.description}
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
           </div>
@@ -56,7 +55,7 @@ export function SeoInternalLinks({
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {FEATURED_FINGERPRINT_ROUTES.map((technique) => (
-                <Link
+                <a
                   key={technique.slug}
                   href={`/fingerprint/${technique.slug}`}
                   className="bg-muted/20 hover:bg-muted/40 rounded-md border p-4 transition-colors"
@@ -65,7 +64,7 @@ export function SeoInternalLinks({
                   <span className="text-muted-foreground mt-1 block text-sm leading-5">
                     {technique.description}
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
           </div>

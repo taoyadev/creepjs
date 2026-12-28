@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import type { FingerprintResult } from '@creepjs/core';
 import {
   AlertTriangle,
@@ -109,9 +108,9 @@ export function NetworkTrustReport({
               )}
               {model.ip && (
                 <Button asChild>
-                  <Link href={`/ip?q=${encodeURIComponent(model.ip.ip)}`}>
+                  <a href={`/ip?q=${encodeURIComponent(model.ip.ip)}`}>
                     Investigate this IP
-                  </Link>
+                  </a>
                 </Button>
               )}
             </div>

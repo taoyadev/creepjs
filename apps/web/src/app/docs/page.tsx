@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { CopyButton } from '@/components/CopyButton';
 import { DocsSectionAnalytics } from '@/components/DocsSectionAnalytics';
 import { comparisonGuide } from '@/lib/comparison-guide';
@@ -138,7 +137,7 @@ export default function DocsPage() {
               ],
               ['/ip', 'Check an IP address', 'A free single-address lookup.'],
             ].map(([href, title, detail]) => (
-              <Link
+              <a
                 key={href}
                 href={href}
                 className="hover:bg-muted/40 space-y-2 rounded-lg border p-4"
@@ -149,7 +148,7 @@ export default function DocsPage() {
                 <span className="text-muted-foreground block text-sm leading-6">
                   {detail}
                 </span>
-              </Link>
+              </a>
             ))}
           </div>
         </div>
@@ -276,12 +275,12 @@ export default function DocsPage() {
           and skipped outcomes; use the returned quota fields rather than
           assuming every row succeeded. To check a list without writing code,
           use the{' '}
-          <Link
+          <a
             href="/ip#batch"
             className="text-primary underline underline-offset-4"
           >
             batch lookup on the IP checker
-          </Link>
+          </a>
           .
         </p>
         <section
@@ -295,12 +294,12 @@ export default function DocsPage() {
             Each disclosed <code>rarity</code> field is the matching share. The
             checker subtracts the matching percentage from 100%. Its average
             uses only disclosed traits.{' '}
-            <Link
+            <a
               href="/checker#comparison-guide"
               className="text-primary underline underline-offset-4"
             >
               See the worked example
-            </Link>
+            </a>
           </p>
         </section>
         <Example title="cURL · authenticated IP lookup" code={ipExample} />
@@ -370,12 +369,12 @@ export default function DocsPage() {
             </div>
           ))}
         </dl>
-        <Link
+        <a
           href="/fingerprint"
           className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
         >
           Find the method and limits for each signal
-        </Link>
+        </a>
       </section>
       <section
         id="faq"
@@ -441,19 +440,19 @@ export default function DocsPage() {
           browser; set cache to false if you do not want it.
         </p>
         <p className="text-muted-foreground text-sm leading-7">
-          <Link
+          <a
             href="/privacy"
             className="text-primary underline underline-offset-4"
           >
             Read data handling and retention
-          </Link>
+          </a>
           . Use the{' '}
-          <Link
+          <a
             href="/checker"
             className="text-primary underline underline-offset-4"
           >
             checker
-          </Link>{' '}
+          </a>{' '}
           to compare observed settings before drawing a conclusion from a score.
         </p>
       </section>

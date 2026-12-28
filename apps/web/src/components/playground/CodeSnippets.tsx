@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { BookOpen, Code } from 'lucide-react';
 
 import { trackEvent } from '@/lib/analytics';
@@ -159,10 +158,10 @@ export function CodeSnippets({ apiToken }: { apiToken: string }) {
         </Tabs>
 
         <Button asChild variant="outline" className="w-full">
-          <Link href="/docs">
+          <a href="/docs">
             <BookOpen className="mr-2 h-4 w-4" aria-hidden="true" />
             View full documentation
-          </Link>
+          </a>
         </Button>
       </CardContent>
     </Card>

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { StructuredData } from '@/components/StructuredData';
 import { generateMetadata, SITE_CONFIG, structuredData } from '@/lib/metadata';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,9 +42,9 @@ export default function PrivacyPage() {
                 hello@creepjs.org
               </a>
               {' • '}
-              <Link href="/terms" className="underline">
+              <a href="/terms" className="underline">
                 Terms
-              </Link>
+              </a>
             </p>
           </header>
 
@@ -104,9 +103,9 @@ export default function PrivacyPage() {
                 </p>
                 <p>
                   The{' '}
-                  <Link href="/terms" className="underline">
+                  <a href="/terms" className="underline">
                     Terms of Use
-                  </Link>{' '}
+                  </a>{' '}
                   define the project&apos;s responsible-use boundaries.
                 </p>
               </CardContent>
@@ -274,9 +273,9 @@ export default function PrivacyPage() {
                 </p>
                 <p>
                   To remove stored checker scans, open{' '}
-                  <Link href="/checker#history" className="underline">
+                  <a href="/checker#history" className="underline">
                     local scan history
-                  </Link>{' '}
+                  </a>{' '}
                   and choose “Clear All.” The playground keeps tokens only in
                   this tab’s memory; reload it to clear a token. Copying or
                   sharing an IP report link shares the queried address.
@@ -288,16 +287,16 @@ export default function PrivacyPage() {
                 </p>
                 <p>
                   For background and technical details, see the{' '}
-                  <Link href="/docs" className="underline">
+                  <a href="/docs" className="underline">
                     documentation
-                  </Link>{' '}
+                  </a>{' '}
                   and the{' '}
-                  <Link
+                  <a
                     href="/guide/what-is-browser-fingerprinting"
                     className="underline"
                   >
                     browser fingerprinting guide
-                  </Link>
+                  </a>
                   .
                 </p>
               </CardContent>

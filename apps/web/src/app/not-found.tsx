@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { generateMetadata } from '@/lib/metadata';
 
 export const metadata = generateMetadata({
@@ -47,7 +46,7 @@ export default function NotFound() {
 
       <div className="mt-8 grid gap-4 text-left sm:grid-cols-2">
         {SUGGESTED_LINKS.map((link) => (
-          <Link
+          <a
             key={link.href}
             href={link.href}
             className="bg-muted/20 hover:bg-muted/40 rounded-lg border p-4 transition-colors"
@@ -56,16 +55,16 @@ export default function NotFound() {
             <span className="text-muted-foreground mt-1 block text-sm">
               {link.description}
             </span>
-          </Link>
+          </a>
         ))}
       </div>
 
-      <Link
+      <a
         href="/"
         className="text-primary mt-8 inline-block text-sm font-medium hover:underline"
       >
         Back to the homepage
-      </Link>
+      </a>
     </div>
   );
 }

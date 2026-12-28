@@ -1,10 +1,15 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { LocalNavigation } from './localized/Navigation';
+import { localeRoute } from '@/lib/locales';
 import { Header } from '@/components/Header';
 
 export function DynamicHeader() {
   const pathname = usePathname();
+  const route = localeRoute(pathname);
+  if (route && route.locale !== 'en')
+    return <LocalNavigation locale={route.locale} section={route.section} />;
 
   // Determine current page based on pathname
   let currentPage:

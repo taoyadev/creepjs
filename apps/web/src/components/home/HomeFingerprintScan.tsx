@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import Link from 'next/link';
 import { ArrowRight, Check, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -230,17 +229,17 @@ export function HomeFingerprintScan() {
 
       <div className="flex flex-col gap-2 border-t px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <Button asChild>
-          <Link href="/checker">
+          <a href="/checker">
             Open the full report
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </Button>
-        <Link
+        <a
           href="/fingerprint"
           className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
         >
           What each signal means
-        </Link>
+        </a>
       </div>
 
       <details className="border-t">

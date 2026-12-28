@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import Link from 'next/link';
 import { Globe2, Loader2, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -523,12 +522,12 @@ export default function IpRiskPage() {
                       classification fields and any missing data above.
                     </p>
                   )}
-                  <Link
+                  <a
                     className="text-primary inline-flex min-h-11 items-center text-sm underline underline-offset-4"
                     href="/ip-lookup/how-to-tell-if-an-ip-is-a-proxy"
                   >
                     How to interpret conflicting proxy signals
-                  </Link>
+                  </a>
                 </CardContent>
               </Card>
               <details className="rounded-lg border p-4">
@@ -555,9 +554,9 @@ export default function IpRiskPage() {
                     The queried IP is used by the API and its provider and may
                     be cached. IP values and report bodies are excluded from
                     product analytics.{' '}
-                    <Link href="/privacy" className="underline">
+                    <a href="/privacy" className="underline">
                       Data handling
-                    </Link>
+                    </a>
                     .
                   </p>
                 </div>

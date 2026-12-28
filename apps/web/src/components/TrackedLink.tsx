@@ -1,11 +1,12 @@
 'use client';
 
-import Link, { type LinkProps } from 'next/link';
 import type { MouseEvent, ReactNode } from 'react';
 import { trackEvent } from '@/lib/analytics';
 
-type TrackedLinkProps = LinkProps &
-  Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
+type TrackedLinkProps = { href: string } & Omit<
+  React.AnchorHTMLAttributes<HTMLAnchorElement>,
+  'href'
+> & {
     children: ReactNode;
     eventLabel: string;
     eventSection?: string;
@@ -31,8 +32,8 @@ export function TrackedLink({
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...props}>
+    <a href={href} onClick={handleClick} {...props}>
       {children}
-    </Link>
+    </a>
   );
 }

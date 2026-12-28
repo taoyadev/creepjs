@@ -68,7 +68,18 @@ async function stabilizeExport(directory) {
       changedFiles += nested.changedFiles;
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
       const html = await readFile(filename, 'utf8');
-      const next = deferStaticBootstrap(html);
+      // Static documents must declare the language even with scripting disabled.
+      const locale = /[/\\]out[/\\](zh|ru)(?:[/\\]|\.html$)/.exec(
+        filename
+      )?.[1];
+      const next = deferStaticBootstrap(
+        locale
+          ? html.replace(
+              '<html lang="en"',
+              '<html lang="' + (locale === 'zh' ? 'zh-Hans' : 'ru') + '"'
+            )
+          : html
+      );
       htmlFiles++;
       if (next !== html) {
         await writeFile(filename, next);

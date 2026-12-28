@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { ArrowRight, Fingerprint, Play, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -193,10 +192,10 @@ export function LiveFingerprintTeaser() {
         )}
 
         <Button asChild className="w-full">
-          <Link href="/checker">
+          <a href="/checker">
             Open the full checker
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </Button>
       </CardContent>
     </Card>

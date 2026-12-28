@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { StructuredData } from '@/components/StructuredData';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { generateMetadata, SITE_CONFIG, structuredData } from '@/lib/metadata';
@@ -104,9 +103,9 @@ export default function TermsPage() {
                 </p>
                 <p>
                   Review the{' '}
-                  <Link href="/privacy" className="underline">
+                  <a href="/privacy" className="underline">
                     privacy policy
-                  </Link>{' '}
+                  </a>{' '}
                   for the current project data-handling rules.
                 </p>
               </CardContent>

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SITE_CONFIG, generateMetadata, structuredData } from '@/lib/metadata';
 import { StructuredData } from '@/components/StructuredData';
@@ -44,12 +43,12 @@ export default function HomePage() {
             The fingerprint stays in this tab. Its WebRTC check contacts Google
             STUN servers, which see your IP address. A separate request checks
             your public IP.{' '}
-            <Link
+            <a
               href="/privacy#data"
               className="text-primary underline underline-offset-4"
             >
               Data handling
-            </Link>
+            </a>
           </p>
         </header>
         <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -81,7 +80,7 @@ export default function HomePage() {
                   'Use a token, run a request, and copy a working example.',
                 ],
               ].map(([href, title, detail]) => (
-                <Link
+                <a
                   key={href}
                   href={href}
                   className="hover:bg-muted rounded-lg p-4"
@@ -96,7 +95,7 @@ export default function HomePage() {
                   <span className="text-muted-foreground mt-2 block text-sm leading-6">
                     {detail}
                   </span>
-                </Link>
+                </a>
               ))}
             </nav>
           </div>
@@ -117,12 +116,12 @@ export default function HomePage() {
             The homepage saves no scan history. The checker saves scans in this
             browser and only requests a population comparison when you choose
             it. The SDK and playground can submit a full snapshot with a token.{' '}
-            <Link
+            <a
               href="/privacy"
               className="text-primary underline underline-offset-4"
             >
               Review data handling
-            </Link>
+            </a>
             .
           </p>
           <p className="text-muted-foreground text-sm leading-7">
@@ -151,24 +150,24 @@ export default function HomePage() {
             >
               Text index for assistants
             </a>
-            <Link
+            <a
               href="/fingerprint"
               className="text-primary underline underline-offset-4"
             >
               Explore all 55 signals
-            </Link>
-            <Link
+            </a>
+            <a
               href="/guide/what-is-browser-fingerprinting"
               className="text-primary underline underline-offset-4"
             >
               Understand fingerprinting
-            </Link>
-            <Link
+            </a>
+            <a
               href="/docs"
               className="text-primary underline underline-offset-4"
             >
               SDK &amp; API docs
-            </Link>
+            </a>
           </div>
         </section>
       </div>
