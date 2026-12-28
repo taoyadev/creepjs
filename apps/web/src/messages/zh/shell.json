@@ -68,5 +68,8 @@
   "best": "适用场景",
   "billing": "计费方式",
   "limits": "限制",
-  "compare": "对比服务商"
+  "compare": "对比服务商 (EN)",
+  "notifications": "通知",
+  "update": "CreepJS 有新版本可用",
+  "refresh": "刷新页面"
 }

@@ -4,9 +4,8 @@ import './globals.css';
 import { defaultMetadata, structuredData } from '@/lib/metadata';
 import { StructuredData } from '@/components/StructuredData';
 import { CloudflareAnalytics } from '@/components/Analytics';
-import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/ThemeProvider';
-import { PWARegister } from '@/components/PWARegister';
+import { Notifications, PWARegister } from '@/components/PWARegister';
 import { Footer } from '@/components/Footer';
 import { DynamicHeader } from '@/components/DynamicHeader';
 import { ShellProvider } from '@/lib/i18n';
@@ -105,12 +104,7 @@ export default function RootLayout({
               <Footer featured={featured} />
             </div>
             {/* Toast notifications */}
-            <Toaster
-              position="top-right"
-              expand={false}
-              richColors
-              closeButton
-            />
+            <Notifications />
             {/* PWA Registration */}
             <PWARegister />
           </ShellProvider>

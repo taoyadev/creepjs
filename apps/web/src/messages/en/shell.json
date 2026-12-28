@@ -68,5 +68,8 @@
   "best": "Best for",
   "billing": "Billing",
   "limits": "Limitation",
-  "compare": "Compare providers"
+  "compare": "Compare providers",
+  "notifications": "Notifications",
+  "update": "A new version of CreepJS is available",
+  "refresh": "Refresh"
 }

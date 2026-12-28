@@ -15,7 +15,7 @@ import { useMessages } from '@/lib/i18n';
 import en from '@/messages/en/shell.json';
 
 const fragments: Record<Section, readonly string[]> = {
-  '': ['home-scan-title', 'home-fingerprint-id'],
+  '': ['home-scan-title', 'home-fingerprint-id', 'what-is-creepjs'],
   checker: [
     'scan',
     'collector-results',
