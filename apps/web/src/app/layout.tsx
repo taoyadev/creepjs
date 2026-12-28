@@ -10,9 +10,9 @@ import { Footer } from '@/components/Footer';
 import { DynamicHeader } from '@/components/DynamicHeader';
 import { ShellProvider } from '@/lib/i18n';
 import { getMessages } from '@/lib/catalog';
-import { localeCodes, registry, sections } from '@/lib/locales';
+import { localeCodes, localeCodesFor, registry, sections } from '@/lib/locales';
 import { ShellText } from '@/components/ShellText';
-import { FEATURED_FINGERPRINT_ROUTES } from '@/lib/seo-routes';
+import { FEATURED_FINGERPRINT_SLUGS } from '@/lib/seo-routes';
 import { ThemeScript } from '@/components/ThemeScript';
 import { SponsorRail } from '@/components/partners/SponsorRails';
 
@@ -43,9 +43,16 @@ export default function RootLayout({
       )
       .map((locale) => [locale, getMessages(locale, 'shell')])
   );
-  const featured = FEATURED_FINGERPRINT_ROUTES.slice(0, 4).map(
-    ({ slug, name }) => ({ slug, name })
-  );
+  // Only the four link labels are shared across pages, not the signal library.
+  const featured = FEATURED_FINGERPRINT_SLUGS.slice(0, 4).map((slug) => ({
+    slug,
+    names: Object.fromEntries(
+      localeCodesFor('fingerprint').map((locale) => [
+        locale,
+        getMessages(locale, 'signals').items[slug].name,
+      ])
+    ),
+  }));
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

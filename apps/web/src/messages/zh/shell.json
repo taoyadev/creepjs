@@ -71,5 +71,14 @@
   "compare": "对比服务商 (EN)",
   "notifications": "通知",
   "update": "CreepJS 有新版本可用",
-  "refresh": "刷新页面"
+  "refresh": "刷新页面",
+  "sponsorTaglines": {
+    "bright-data": "网页数据采集基础设施",
+    "proxy-seller": "独享 IPv4 和 ISP 代理",
+    "geonix": "住宅代理，0.70 美元/GB 起",
+    "iproyal": "住宅代理流量永不过期",
+    "decodo": "支持按邮编和 ASN 定位",
+    "soax": "住宅代理和移动代理同价",
+    "webshare": "新用户可免费使用 10 个代理"
+  }
 }

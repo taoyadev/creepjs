@@ -8,7 +8,7 @@ import en from '@/messages/en/shell.json';
 export function Footer({
   featured,
 }: {
-  featured: Array<{ slug: string; name: string }>;
+  featured: Array<{ slug: string; names: Record<string, string> }>;
 }) {
   const { locale } = useLocale();
   const t = useMessages('shell', en);
@@ -36,7 +36,10 @@ export function Footer({
     ],
     [
       t.featured,
-      featured.map(({ slug, name }) => ['/fingerprint/' + slug, name] as const),
+      featured.map(
+        ({ slug, names }) =>
+          ['/fingerprint/' + slug, names[locale] ?? names.en] as const
+      ),
     ],
   ] as const;
   return (

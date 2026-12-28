@@ -28,6 +28,7 @@ export function sponsorRailSlots(
 
 function SponsorSlot({ provider }: { provider: ActiveProxyProvider }) {
   const t = useMessages('shell', en);
+  const taglines: Record<string, string> = t.sponsorTaglines;
   // Rails are narrow: drop "(formerly …)" style suffixes.
   const name = provider.name.replace(/\s*\(.*\)\s*$/, '');
   return (
@@ -64,8 +65,8 @@ function SponsorSlot({ provider }: { provider: ActiveProxyProvider }) {
             {name}
           </span>
         </span>
-        <span lang="en" className="text-muted-foreground text-xs leading-snug">
-          {provider.tagline}
+        <span className="text-muted-foreground text-xs leading-snug [overflow-wrap:anywhere]">
+          {taglines[provider.id]}
         </span>
         <span className="sr-only">({t.sponsored})</span>
       </a>

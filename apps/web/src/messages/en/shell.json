@@ -71,5 +71,14 @@
   "compare": "Compare providers",
   "notifications": "Notifications",
   "update": "A new version of CreepJS is available",
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "sponsorTaglines": {
+    "bright-data": "Web data infrastructure",
+    "proxy-seller": "Dedicated IPv4 and ISP proxies",
+    "geonix": "Budget residential from $0.70/GB",
+    "iproyal": "Residential traffic never expires",
+    "decodo": "ZIP and ASN geo-targeting",
+    "soax": "Residential + mobile, one rate",
+    "webshare": "10 free proxies to start"
+  }
 }
