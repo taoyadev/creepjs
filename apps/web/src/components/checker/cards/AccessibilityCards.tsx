@@ -1,3 +1,6 @@
+import en from '@/messages/en/cards.json';
+import type { BaselineResponse } from '@/lib/uniqueness-baseline';
+import { interpolate } from '@/lib/messages';
 import type { FingerprintResult } from '@creepjs/core';
 import {
   DataRow,
@@ -6,7 +9,9 @@ import {
 
 export function renderAccessibilityCollectorCard(
   key: string,
-  fingerprint: FingerprintResult
+  fingerprint: FingerprintResult,
+  _baseline?: BaselineResponse | null,
+  t = en
 ) {
   switch (key) {
     case 'accessibilityPreferences':
@@ -27,7 +32,7 @@ export function renderAccessibilityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Accessibility & Preferences"
+          title={t.collectors.accessibilityPreferences}
           className="md:col-span-2"
           timing={
             fingerprint.timings.colorGamut ??
@@ -41,42 +46,47 @@ export function renderAccessibilityCollectorCard(
         >
           {fingerprint.data.colorGamut && (
             <DataRow
-              label="Color Gamut"
+              label={t.collectors.colorGamut}
               value={fingerprint.data.colorGamut.toUpperCase()}
             />
           )}
           {fingerprint.data.contrast && (
-            <DataRow label="Contrast" value={fingerprint.data.contrast} />
+            <DataRow
+              label={t.collectors.contrast}
+              value={fingerprint.data.contrast}
+            />
           )}
           {typeof fingerprint.data.monochrome === 'number' && (
             <DataRow
-              label="Monochrome Depth"
+              label={t.fields.monoDepth}
               value={fingerprint.data.monochrome}
             />
           )}
           {fingerprint.data.forcedColors && (
             <DataRow
-              label="Forced Colors"
+              label={t.collectors.forcedColors}
               value={
-                fingerprint.data.forcedColors.active ? 'Enabled' : 'Disabled'
+                fingerprint.data.forcedColors.active
+                  ? t.fields.enabled
+                  : t.fields.disabled
               }
             />
           )}
           {fingerprint.data.reducedMotion && (
             <DataRow
-              label="Reduced Motion"
+              label={t.collectors.reducedMotion}
               value={fingerprint.data.reducedMotion}
             />
           )}
           {fingerprint.data.reducedTransparency && (
             <DataRow
-              label="Reduced Transparency"
+              label={t.collectors.reducedTransparency}
               value={fingerprint.data.reducedTransparency}
             />
           )}
           {fingerprint.data.hdr && (
             <DataRow
-              label="Dynamic Range"
+              label={t.fields.range}
               value={fingerprint.data.hdr.toUpperCase()}
             />
           )}
@@ -88,29 +98,40 @@ export function renderAccessibilityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Audio Base Latency"
+          title={t.collectors.audioBaseLatency}
           timing={fingerprint.timings.audioBaseLatency}
         >
           <DataRow
-            label="Supported"
-            value={fingerprint.data.audioBaseLatency.supported ? 'Yes' : 'No'}
+            label={t.fields.supported}
+            value={
+              fingerprint.data.audioBaseLatency.supported
+                ? t.fields.yes
+                : t.fields.no
+            }
           />
           {fingerprint.data.audioBaseLatency.baseLatency !== undefined && (
             <DataRow
-              label="Base Latency"
-              value={`${fingerprint.data.audioBaseLatency.baseLatency.toFixed(4)}s`}
+              label={t.fields.baseLatency}
+              value={interpolate(t.fields.seconds, {
+                value: fingerprint.data.audioBaseLatency.baseLatency.toFixed(4),
+              })}
             />
           )}
           {fingerprint.data.audioBaseLatency.outputLatency !== undefined && (
             <DataRow
-              label="Output Latency"
-              value={`${fingerprint.data.audioBaseLatency.outputLatency.toFixed(4)}s`}
+              label={t.fields.outputLatency}
+              value={interpolate(t.fields.seconds, {
+                value:
+                  fingerprint.data.audioBaseLatency.outputLatency.toFixed(4),
+              })}
             />
           )}
-          {fingerprint.data.audioBaseLatency.sampleRate && (
+          {fingerprint.data.audioBaseLatency.sampleRate != null && (
             <DataRow
-              label="Sample Rate"
-              value={`${fingerprint.data.audioBaseLatency.sampleRate}Hz`}
+              label={t.fields.sampleRate}
+              value={interpolate(t.fields.hertz, {
+                value: fingerprint.data.audioBaseLatency.sampleRate,
+              })}
             />
           )}
         </FingerprintCollectorCard>
@@ -121,22 +142,28 @@ export function renderAccessibilityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Apple Pay Capability"
+          title={t.fields.applePay}
           timing={fingerprint.timings.applePay}
         >
           <DataRow
-            label="API Available"
-            value={fingerprint.data.applePay.isSupported ? 'Yes' : 'No'}
+            label={t.fields.apiAvailable}
+            value={
+              fingerprint.data.applePay.isSupported ? t.fields.yes : t.fields.no
+            }
           />
           {fingerprint.data.applePay.canMakePayments !== undefined && (
             <DataRow
-              label="Can Make Payments"
-              value={fingerprint.data.applePay.canMakePayments ? 'Yes' : 'No'}
+              label={t.fields.payments}
+              value={
+                fingerprint.data.applePay.canMakePayments
+                  ? t.fields.yes
+                  : t.fields.no
+              }
             />
           )}
           {fingerprint.data.applePay.supportedVersions && (
             <DataRow
-              label="Supported Versions"
+              label={t.fields.versions}
               value={fingerprint.data.applePay.supportedVersions.join(', ')}
             />
           )}

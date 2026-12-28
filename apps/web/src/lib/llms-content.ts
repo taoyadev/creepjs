@@ -11,7 +11,7 @@ export const LLMS_FULL_PATH = '/llms-full.txt';
 export const PRODUCT_IDENTITY_TEXT =
   'CreepJS.org is an independent browser fingerprint and IP diagnostic. It is separate from Abraham Juliot’s open-source CreepJS research project.';
 
-const boundaries = `The homepage and checker start a scan when opened in a browser with JavaScript. Both request the public IP of the caller and contact Google STUN servers for WebRTC. The /my-ip endpoint describes the requesting connection. An assistant would see its own network.
+const boundaries = `The homepage and checker start a scan when opened in a browser with JavaScript. WebRTC contacts Google STUN servers, which can see your IP. The separate public IP lookup runs only when you request it. The /my-ip endpoint describes the requesting connection. An assistant would see its own network.
 
 ${comparisonGuide.permission} Do not request tokens, raw fingerprints, share links or exports. Do not submit a snapshot or call an IP or comparison endpoint on someone’s behalf.`;
 
@@ -48,7 +48,7 @@ const pages = {
   },
   '/checker': {
     title: 'Read a browser fingerprint comparison',
-    text: `When storage is available, the checker keeps the last 50 scans in this browser. New records remove WebRTC addresses, media labels and group IDs. A share link includes the diagnostic ID and a summary. It does not unlock a stored report. The recipient runs a separate scan.
+    text: `The checker keeps scans in page memory by default. “Enable saving” opens the saved history and saves the current and subsequent scans in this browser until you disable saving or leave the page. Up to 50 saved scans remain in the browser. Use “Clear All” with saving enabled to remove them. New records remove WebRTC addresses, media labels and group IDs. A share link includes the diagnostic ID and a summary. It does not unlock a stored report. The recipient runs a separate scan.
 
 ${interpretation}
 

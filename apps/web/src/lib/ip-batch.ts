@@ -1,3 +1,6 @@
+import en from '@/messages/en/ip.json';
+import { interpolate } from './messages';
+
 export const IP_BATCH_MAX_ENTRIES = 50;
 export const IP_BATCH_MAX_ITEM_LENGTH = 45;
 
@@ -83,22 +86,32 @@ export function parseIpBatchInput(input: string): ParsedIpBatchInput {
 
 export function validateIpBatchInput(
   parsed: ParsedIpBatchInput,
-  hasToken: boolean
+  hasToken: boolean,
+  t = en.batch.validation
 ): string[] {
   const errors: string[] = [];
-  if (!hasToken) errors.push('Enter an API token.');
+  if (!hasToken) errors.push(t.token);
   if (parsed.entries.length === 0) {
-    errors.push('Enter at least one IPv4 or IPv6 address.');
+    errors.push(t.address);
   }
   if (parsed.entries.length > IP_BATCH_MAX_ENTRIES) {
-    errors.push(`Enter at most ${IP_BATCH_MAX_ENTRIES} addresses per batch.`);
+    errors.push(interpolate(t.max, { max: IP_BATCH_MAX_ENTRIES }));
   }
   if (parsed.oversizedEntries.length > 0) {
-    errors.push(
-      `Each address must be ${IP_BATCH_MAX_ITEM_LENGTH} characters or fewer.`
-    );
+    errors.push(interpolate(t.length, { max: IP_BATCH_MAX_ITEM_LENGTH }));
   }
   return errors;
+}
+
+// Only display known causes. Transport messages may echo caller input.
+export function batchFailureReason(
+  reason: unknown,
+  reasons: typeof en.batch.reasons
+) {
+  return typeof reason === 'string' &&
+    Object.prototype.hasOwnProperty.call(reasons, reason)
+    ? reasons[reason as keyof typeof reasons]
+    : reasons['provider-unavailable'];
 }
 
 const CSV_COLUMNS = [

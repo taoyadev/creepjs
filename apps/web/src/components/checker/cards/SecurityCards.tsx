@@ -1,3 +1,5 @@
+import en from '@/messages/en/cards.json';
+import { interpolate } from '@/lib/messages';
 import type { FingerprintResult } from '@creepjs/core';
 import {
   formatBaselineInsight,
@@ -13,7 +15,9 @@ import {
 export function renderSecurityCollectorCard(
   key: string,
   fingerprint: FingerprintResult,
-  baseline?: BaselineResponse | null
+  baseline?: BaselineResponse | null,
+  t = en,
+  format = 'en'
 ) {
   switch (key) {
     case 'lies':
@@ -22,7 +26,7 @@ export function renderSecurityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Lies Detection"
+          title={t.collectors.lies}
           hash={fingerprint.data.lies.hash}
           timing={fingerprint.timings.lies}
           className="md:col-span-2"
@@ -30,16 +34,16 @@ export function renderSecurityCollectorCard(
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <DataRow
-                label="Lies Count"
+                label={t.fields.inconsistencyCount}
                 value={fingerprint.data.lies.liesCount}
               />
               <DataRow
-                label="Trust Score"
+                label={t.fields.trustScore}
                 value={`${fingerprint.data.lies.trustScore}/100`}
               />
               <div className="mt-2">
                 <div className="text-muted-foreground mb-1 text-xs">
-                  Trust Level:
+                  {t.fields.trustLevel}:
                 </div>
                 <div className="bg-muted h-2 w-full rounded-full">
                   <div
@@ -61,13 +65,13 @@ export function renderSecurityCollectorCard(
               {fingerprint.data.lies.inconsistencies.length > 0 ? (
                 <>
                   <div className="text-muted-foreground mb-1 text-xs">
-                    Inconsistencies Detected:
+                    {t.fields.inconsistencies}:
                   </div>
                   <div
                     className="max-h-32 space-y-1 overflow-y-auto"
                     tabIndex={0}
                     role="group"
-                    aria-label="Consistency warnings"
+                    aria-label={t.fields.warnings}
                   >
                     {fingerprint.data.lies.inconsistencies.map(
                       (inconsistency, i) => (
@@ -83,7 +87,7 @@ export function renderSecurityCollectorCard(
                 </>
               ) : (
                 <div className="text-xs text-green-800 dark:text-green-400">
-                  ✓ No inconsistencies detected
+                  ✓ {t.fields.noInconsistencies}
                 </div>
               )}
             </div>
@@ -96,24 +100,24 @@ export function renderSecurityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Anti-Fingerprinting Detection"
+          title={t.collectors.resistance}
           timing={fingerprint.timings.resistance}
           className="md:col-span-2"
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1">
               <DataRow
-                label="Privacy Tool Detected"
+                label={t.fields.privacyTool}
                 value={
                   fingerprint.data.resistance.privacyToolDetected ? (
-                    <RiskBadge level="high" label="Detected" />
+                    <RiskBadge level="high" label={t.fields.detected} />
                   ) : (
-                    <RiskBadge level="low" label="Not Detected" />
+                    <RiskBadge level="low" label={t.fields.notDetected} />
                   )
                 }
               />
               <DataRow
-                label="Total Detections"
+                label={t.fields.totalDetections}
                 value={fingerprint.data.resistance.totalDetections}
                 riskLevel={
                   fingerprint.data.resistance.totalDetections > 5
@@ -126,7 +130,7 @@ export function renderSecurityCollectorCard(
             </div>
             <div className="space-y-1">
               <div className="text-muted-foreground mb-1 text-xs">
-                Key Indicators:
+                {t.fields.indicators}:
               </div>
               <div className="space-y-1">
                 {fingerprint.data.resistance.detections.webdriver && (
@@ -136,7 +140,7 @@ export function renderSecurityCollectorCard(
                 )}
                 {fingerprint.data.resistance.detections.headless && (
                   <div className="flex items-center gap-2">
-                    <RiskBadge level="high" label="Headless Browser" />
+                    <RiskBadge level="high" label={t.fields.headless} />
                   </div>
                 )}
                 {fingerprint.data.resistance.detections.puppeteerDetected && (
@@ -156,7 +160,7 @@ export function renderSecurityCollectorCard(
                 )}
                 {fingerprint.data.resistance.totalDetections === 0 && (
                   <div className="flex items-center gap-2">
-                    <RiskBadge level="low" label="No Automation Flags" />
+                    <RiskBadge level="low" label={t.fields.noAutomation} />
                   </div>
                 )}
               </div>
@@ -164,17 +168,17 @@ export function renderSecurityCollectorCard(
           </div>
           <div className="mt-2 border-t pt-2">
             <div className="text-muted-foreground mb-1 text-sm">
-              All Detections:
+              {t.fields.allDetections}:
             </div>
             <div
-              className="grid max-h-48 grid-cols-2 gap-1 overflow-y-auto text-xs"
+              className="grid max-h-48 gap-1 overflow-y-auto text-xs sm:grid-cols-2"
               tabIndex={0}
               role="group"
-              aria-label="Resistance detection flags"
+              aria-label={t.fields.flags}
             >
               {Object.entries(fingerprint.data.resistance.detections).map(
                 ([key, value]) => (
-                  <div key={key} className="flex justify-between">
+                  <div key={key} className="flex justify-between gap-1">
                     <span className="text-muted-foreground">{key}:</span>
                     <span
                       className={
@@ -183,7 +187,7 @@ export function renderSecurityCollectorCard(
                           : 'text-green-800 dark:text-green-400'
                       }
                     >
-                      {value ? 'Detected' : 'Not flagged'}
+                      {value ? t.fields.detected : t.fields.notFlagged}
                     </span>
                   </div>
                 )
@@ -198,39 +202,46 @@ export function renderSecurityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Timezone"
+          title={t.collectors.timezone}
           hash={fingerprint.data.timezone.timezone}
           timing={fingerprint.timings.timezone}
           insight={formatBaselineInsight(
             getBaselineEstimate(baseline, 'timezone'),
             baseline?.kAnonThreshold,
-            baseline?.totalSamples
+            baseline?.totalSamples,
+            t.insight,
+            format
           )}
         >
           <DataRow
-            label="Timezone"
+            label={t.collectors.timezone}
             value={fingerprint.data.timezone.timezone}
           />
           <DataRow
-            label="Offset"
-            value={`${fingerprint.data.timezone.timezoneOffset} minutes`}
+            label={t.fields.offset}
+            value={interpolate(t.fields.minutes, {
+              value: fingerprint.data.timezone.timezoneOffset,
+            })}
           />
-          <DataRow label="Locale" value={fingerprint.data.timezone.locale} />
+          <DataRow
+            label={t.fields.locale}
+            value={fingerprint.data.timezone.locale}
+          />
           {fingerprint.data.timezone.calendar && (
             <DataRow
-              label="Calendar"
+              label={t.fields.calendar}
               value={fingerprint.data.timezone.calendar}
             />
           )}
           {fingerprint.data.timezone.numberingSystem && (
             <DataRow
-              label="Numbering System"
+              label={t.fields.numbering}
               value={fingerprint.data.timezone.numberingSystem}
             />
           )}
           {fingerprint.data.timezone.currency && (
             <DataRow
-              label="Currency"
+              label={t.fields.currency}
               value={fingerprint.data.timezone.currency}
             />
           )}
@@ -242,13 +253,13 @@ export function renderSecurityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Privacy / Ad Blockers"
+          title={t.collectors.domBlockers}
           timing={fingerprint.timings.domBlockers}
           className="md:col-span-2"
         >
           {fingerprint.data.domBlockers.detected.length === 0 ? (
             <div className="text-muted-foreground text-sm">
-              No DOM blocker signatures detected.
+              {t.fields.noBlockers}
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
@@ -270,20 +281,20 @@ export function renderSecurityCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Console Errors"
+          title={t.collectors.consoleErrors}
           hash={fingerprint.data.consoleErrors.hash}
           timing={fingerprint.timings.consoleErrors}
         >
           <DataRow
-            label="Stack Depth"
+            label={t.fields.stackDepth}
             value={fingerprint.data.consoleErrors.stackDepth}
           />
           <DataRow
-            label="Error Proto Props"
+            label={t.fields.errorProps}
             value={fingerprint.data.consoleErrors.errorProtoProps}
           />
           <DataRow
-            label="Console Methods"
+            label={t.fields.methods}
             value={fingerprint.data.consoleErrors.consoleMethods.join(', ')}
           />
         </FingerprintCollectorCard>

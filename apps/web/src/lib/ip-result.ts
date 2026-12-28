@@ -1,6 +1,8 @@
+import en from '@/messages/en/ip.json';
 import type { PublicIpLookupResult } from './public-ip-lookup';
 
-export function assessIpResult(result: PublicIpLookupResult) {
+export function assessIpResult(result: PublicIpLookupResult, messages = en) {
+  const t = messages.assessment;
   const { data } = result;
   const hasRisk =
     typeof data.score?.risk_score === 'number' &&
@@ -12,14 +14,13 @@ export function assessIpResult(result: PublicIpLookupResult) {
   ];
   const proxyFound = proxy.some((flag) => flag === true);
   const missing = [
-    !hasRisk && 'Risk score',
-    !proxy.every((flag) => typeof flag === 'boolean') &&
-      'Proxy / VPN / Tor classification',
+    !hasRisk && messages.risk,
+    !proxy.every((flag) => typeof flag === 'boolean') && t.classification,
     !data.network?.asn &&
       !data.network?.org &&
       !data.network?.owner &&
-      'Network ownership',
-    !data.location?.country && !data.location?.country_code && 'Geolocation',
+      t.ownership,
+    !data.location?.country && !data.location?.country_code && t.geo,
   ].filter((item): item is string => Boolean(item));
   const empty =
     !hasRisk &&
@@ -33,27 +34,27 @@ export function assessIpResult(result: PublicIpLookupResult) {
     elevated,
     missing,
     title: empty
-      ? 'No intelligence returned'
+      ? t.noData
       : proxyFound
-        ? 'Proxy-related signals found'
+        ? t.proxy
         : elevated
-          ? 'High-risk network signal'
+          ? t.high
           : hasRisk
-            ? 'No elevated network risk'
-            : 'Risk data unavailable',
+            ? t.low
+            : t.missing,
     badge: empty
-      ? 'No result'
+      ? t.noResult
       : !hasRisk
-        ? 'Partial report'
+        ? t.partial
         : elevated
-          ? 'Review evidence'
-          : 'Risk score returned',
+          ? t.review
+          : t.scored,
     explanation: empty
-      ? 'The provider returned the address without usable intelligence. Try again later or check another address.'
+      ? t.emptyInfo
       : elevated
-        ? 'Inspect the returned flags and evidence before making an access decision. A proxy or VPN can have legitimate uses.'
+        ? t.reviewInfo
         : hasRisk
-          ? 'No elevated risk was reported by the current data. A low score or an unflagged address is not proof of safety.'
-          : 'Missing risk data means unknown. Available location or network data cannot establish that this address is safe.',
+          ? t.lowInfo
+          : t.unknownInfo,
   };
 }

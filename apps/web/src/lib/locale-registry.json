@@ -1,0 +1,44 @@
+{
+  "en": {
+    "segment": "",
+    "lang": "en",
+    "format": "en-US",
+    "nativeName": "English",
+    "dir": "ltr",
+    "routes": {
+      "": "live",
+      "checker": "live",
+      "ip": "live",
+      "fingerprint": "live",
+      "privacy": "live"
+    }
+  },
+  "zh": {
+    "segment": "zh",
+    "lang": "zh-Hans",
+    "format": "zh-CN",
+    "nativeName": "简体中文",
+    "dir": "ltr",
+    "routes": {
+      "": "live",
+      "checker": "live",
+      "ip": "live",
+      "fingerprint": "live",
+      "privacy": "live"
+    }
+  },
+  "ru": {
+    "segment": "ru",
+    "lang": "ru",
+    "format": "ru-RU",
+    "nativeName": "Русский",
+    "dir": "ltr",
+    "routes": {
+      "": "live",
+      "checker": "live",
+      "ip": "live",
+      "fingerprint": "live",
+      "privacy": "live"
+    }
+  }
+}

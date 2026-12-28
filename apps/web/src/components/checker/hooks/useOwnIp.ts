@@ -6,6 +6,7 @@ import type { OwnIpSummary } from '@/lib/own-ip';
 import { isValidIpLiteral } from '@/lib/public-ip-lookup';
 
 export type OwnIpState =
+  | { status: 'idle'; data: null }
   | { status: 'loading'; data: null }
   | { status: 'ready'; data: OwnIpSummary }
   | { status: 'error'; data: null };
@@ -13,7 +14,7 @@ export type OwnIpState =
 export function useOwnIp() {
   const request = useRef<AbortController | null>(null);
   const [state, setState] = useState<OwnIpState>({
-    status: 'loading',
+    status: 'idle',
     data: null,
   });
 
@@ -32,20 +33,13 @@ export function useOwnIp() {
       if (!data || !isValidIpLiteral(data.ip))
         throw new Error('No address returned');
       setState({ status: 'ready', data });
-    } catch (error) {
+    } catch {
       if (signal.aborted) return;
-      void error;
       setState({ status: 'error', data: null });
     }
   }, []);
 
-  useEffect(() => {
-    void refresh();
-    return () => request.current?.abort();
-  }, [refresh]);
+  useEffect(() => () => request.current?.abort(), []);
 
-  return {
-    ...state,
-    refresh: () => refresh(),
-  };
+  return { ...state, refresh };
 }

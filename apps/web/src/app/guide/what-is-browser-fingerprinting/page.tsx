@@ -178,8 +178,8 @@ export default function BrowserFingerprintingGuide() {
             A full scan includes a WebRTC request to Google STUN servers, which
             can observe your IP. The local collector report stays in this
             browser unless you explicitly use an API submission or comparison
-            feature. The full checker saves sanitized local history that you can
-            clear.
+            feature. The checker keeps history in page memory unless you enable
+            saving. You can clear the saved scans in this browser.
           </p>
           <p className="text-muted-foreground text-sm leading-7">
             Population comparison is optional and sends only its disclosed

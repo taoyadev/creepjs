@@ -1,3 +1,6 @@
+'use client';
+import { useMessages } from '@/lib/i18n';
+import en from '@/messages/en/shell.json';
 import { AdvertiseSlot } from './AdvertiseSlot';
 import { PartnerTracking, RouteTrackingProvider } from './PartnerTracking';
 import {
@@ -24,6 +27,7 @@ export function sponsorRailSlots(
 }
 
 function SponsorSlot({ provider }: { provider: ActiveProxyProvider }) {
+  const t = useMessages('shell', en);
   // Rails are narrow: drop "(formerly …)" style suffixes.
   const name = provider.name.replace(/\s*\(.*\)\s*$/, '');
   return (
@@ -60,10 +64,10 @@ function SponsorSlot({ provider }: { provider: ActiveProxyProvider }) {
             {name}
           </span>
         </span>
-        <span className="text-muted-foreground text-xs leading-snug">
+        <span lang="en" className="text-muted-foreground text-xs leading-snug">
           {provider.tagline}
         </span>
-        <span className="sr-only">(sponsored)</span>
+        <span className="sr-only">({t.sponsored})</span>
       </a>
     </PartnerTracking>
   );
@@ -74,12 +78,13 @@ function SponsorSlot({ provider }: { provider: ActiveProxyProvider }) {
  * and screen-reader users reach page content first; CSS order places it.
  */
 export function SponsorRail({ side }: { side: 'left' | 'right' }) {
+  const t = useMessages('shell', en);
   const { left, right } = sponsorRailSlots();
   const slots = side === 'left' ? left : right;
   if (!slots.length) return null;
   return (
     <aside
-      aria-label={side === 'left' ? 'Sponsors' : 'More sponsors'}
+      aria-label={side === 'left' ? t.sponsors : t.moreSponsors}
       data-sponsor-rail={side}
       className={`hidden w-44 shrink-0 min-[1440px]:block ${
         side === 'left' ? 'order-first' : 'order-last'

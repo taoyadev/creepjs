@@ -1,0 +1,69 @@
+{
+  "title": "Privacy Policy",
+  "intro": "CreepJS is an educational, privacy-first fingerprinting platform. This page explains what data is processed, what is stored, and how you can opt out.",
+  "home": "Home",
+  "site": "Site",
+  "contact": "Contact",
+  "terms": "Terms",
+  "authoritative": "Authoritative English policy",
+  "sections": "Privacy policy sections",
+  "nav": {
+    "purpose": "What this site does",
+    "data": "Data & retention",
+    "analytics": "Analytics",
+    "partnerships": "Partner recommendations",
+    "choices": "Your choices"
+  },
+  "purpose": {
+    "title": "What CreepJS Does",
+    "overview": "CreepJS demonstrates how browser fingerprinting works by running collectors in your browser (Canvas/WebGL/Audio/Navigator/Storage APIs and more) and presenting the results in a human-readable format.",
+    "responsibility": "The project is intended for education, security research, and legitimate use cases such as fraud prevention. You should always follow applicable laws and disclose fingerprinting usage in your own products.",
+    "termsLink": "Terms of Use",
+    "terms": "The {terms} define the project’s responsible-use boundaries."
+  },
+  "data": {
+    "title": "Data Collected & Stored",
+    "browserLabel": "In the browser",
+    "browser": "Fingerprint components are computed locally to generate a fingerprint ID and render the on-page report. The homepage and checker start a scan on load. Elsewhere you start a full scan yourself. The WebRTC check contacts Google’s public STUN servers (stun.l.google.com), which see your IP address as any website does.",
+    "historyLabel": "Checker history",
+    "history": "The homepage keeps no scan history. The checker keeps up to 50 scans in page memory for local comparison. “{enable}” reads history from this browser’s localStorage and saves the current and subsequent scans while enabled on this page. The browser retains up to 50 saved scans. Earlier unsaved scans stay in memory. New records omit WebRTC addresses, media device labels and group IDs, including copies in collector results. Older records are not retroactively redacted.",
+    "apiLabel": "On the API",
+    "api": "The API is designed to be stateless with respect to fingerprint payloads. It validates requests, returns responses and keeps minimal operational state for abuse prevention.",
+    "tokens": "API tokens are stored in Cloudflare KV with the email address they were requested for and their creation time.",
+    "counters": "Daily usage counters for token owners, visitors and token requests are kept in a Cloudflare Durable Object. The counter keys use SHA-256 hashes of the email address or visitor IP address and contain neither raw value. Counters reset after 24 hours.",
+    "ip": "The public IP checker, token API and optional “My IP” risk check can cache the provider’s response in KV under the queried IP address for up to 24 hours (1 hour for high-risk results). Checking your own IP sends a separate request to the CreepJS API. Location is approximate.",
+    "comparisonLabel": "Optional population comparison",
+    "comparison": "Only “{compare}” sends the available Canvas hash, WebGL renderer, timezone, font count, screen dimensions and pixel ratio in the request URL to the CreepJS API for comparison. Small matching groups remain suppressed. The SDK and API playground can separately submit a full snapshot with a token.",
+    "retention": "CreepJS does not intentionally store raw fingerprint component payloads long-term."
+  },
+  "analytics": {
+    "title": "Analytics",
+    "cloudflare": "When enabled, Cloudflare Web Analytics provides aggregate page-view metrics without analytics cookies. Cloudflare hosting security may separately set a {cookie} cookie to check for automated traffic.",
+    "events": "Product events go to our own API. Event storage is currently disabled for this deployment, so valid event payloads are discarded. When storage is enabled, Cloudflare Workers Analytics Engine retains aggregate events for up to three months. Events cover checker scans, IP risk lookups, playground API requests, token requests, documentation section views, fingerprint ID copies and selected button and link clicks, including partner card impressions and partner link activations.",
+    "allowed": "The event format allows only these fields.",
+    "name": "Event name.",
+    "path": "Page path without a query string or fragment. The IP address from {query} is excluded from the event.",
+    "labels": "A few fixed labels for the tool, page section, success or error, and HTTP status code of the tool’s API call. Partner events use the provider ID and placement, such as the IP result or directory.",
+    "excluded": "No IP address, user agent, cookie, email address, API token, fingerprint ID or fingerprint data is stored with an event.",
+    "identifiers": "Events have no visitor or session identifier to link them to one another or to a visitor.",
+    "optOut": "Product events are not sent when Do Not Track (DNT) or Global Privacy Control (GPC) is enabled in your browser.",
+    "consent": "If your jurisdiction requires consent for analytics or fingerprinting, you must add that consent layer to your own deployment before enabling those features."
+  },
+  "partnerships": {
+    "title": "Partner recommendations",
+    "listings": "We may earn a commission from qualifying purchases through disclosed partner links. Listings use reviewed public information and a fixed editorial order. IP addresses, risk scores and fingerprints do not select providers, change results or enter partner links.",
+    "deduplication": "Partner impressions and link activations are deduplicated in memory for each page instance. This creates no cookies, visitor ID or persistent advertising storage. DNT and GPC suppress these events. Click counts cannot establish the number of orders or unique visitors.",
+    "links": "Partner links use a no-referrer policy and only reviewed, fixed attribution parameters. We do not prefetch merchant pages or load merchant pixels. Following a link takes you to a third-party service, which receives an ordinary visit and applies its own privacy policy. Merchant reports confirm orders, refunds and settlement. We do not match individual visitors across sites."
+  },
+  "choices": {
+    "title": "Your Choices",
+    "scan": "The homepage and checker start a full scan on load. The fingerprinting guide waits for you to start one. Individual signal checks run automatically unless they require the external WebRTC network check. You can read documentation and policies without starting a full scan.",
+    "history": "local scan history",
+    "clear": "Open {history} and choose “{clear}”. With saving enabled, this deletes both the page history and saved records. Otherwise it clears only the history in memory. Choosing “{enable}” also saves your current scan. To remove stored scans without saving a new scan, or if storage is blocked, clear this site’s data in browser settings. This can also remove other site preferences.",
+    "sharing": "The API playground keeps tokens only in this tab’s memory. Reload it to clear a token. An IP report link contains the queried address. A checker link contains a diagnostic ID and summary. Anyone who receives either link can read what is in its URL. Opening a checker link starts a new scan in the recipient’s browser and cannot retrieve the original report.",
+    "review": "Signals like Do Not Track and Global Privacy Control are part of the privacy posture. You still need to review compliance for your own product.",
+    "more": "For background and technical details, see the {docs} and the {guide}.",
+    "docs": "documentation",
+    "guide": "browser fingerprinting guide"
+  }
+}

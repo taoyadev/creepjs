@@ -9,7 +9,7 @@
  */
 
 import type { Metadata } from 'next';
-import { languagesFor, localeRoute } from './locales';
+import { languagesFor, localeRoute, registry } from './locales';
 import { GUIDE_DATE } from './comparison-guide';
 
 // Base URL from environment variable with fallback
@@ -157,9 +157,10 @@ export function generateMetadata({
     // Open Graph
     openGraph: {
       type: 'website',
-      locale: ({ en: 'en_US', zh: 'zh_CN', ru: 'ru_RU' } as const)[
-        localeRoute(path)?.locale ?? 'en'
-      ],
+      locale: registry[localeRoute(path)?.locale ?? 'en'].format.replaceAll(
+        '-',
+        '_'
+      ),
       url: canonicalUrl,
       title: socialTitle,
       description: pageDescription,

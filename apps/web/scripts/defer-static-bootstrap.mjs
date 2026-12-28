@@ -8,6 +8,13 @@ import {
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const registry = JSON.parse(
+  await readFile(
+    new URL('../src/lib/locale-registry.json', import.meta.url),
+    'utf8'
+  )
+);
+
 const bootstrapSource =
   /\ssrc\s*=\s*(["'])\/_next\/static\/chunks\/[^"']+\.js\1/i;
 const asyncAttribute =
@@ -53,7 +60,7 @@ export function deferStaticBootstrap(html) {
   );
 }
 
-async function stabilizeExport(directory) {
+async function stabilizeExport(directory, root = directory) {
   const stats = await lstat(directory);
   if (!stats.isDirectory() || stats.isSymbolicLink()) {
     throw new Error('Static export must be an owned directory, not a symlink.');
@@ -63,20 +70,24 @@ async function stabilizeExport(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const filename = path.join(directory, entry.name);
     if (entry.isDirectory() && entry.name !== '_next') {
-      const nested = await stabilizeExport(filename);
+      const nested = await stabilizeExport(filename, root);
       htmlFiles += nested.htmlFiles;
       changedFiles += nested.changedFiles;
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
       const html = await readFile(filename, 'utf8');
       // Static documents must declare the language even with scripting disabled.
-      const locale = /[/\\]out[/\\](zh|ru)(?:[/\\]|\.html$)/.exec(
-        filename
-      )?.[1];
+      const [segment, section = ''] = path
+        .relative(root, filename)
+        .slice(0, -5)
+        .split(path.sep);
+      const locale = Object.values(registry).find(
+        (entry) => entry.segment === segment && entry.routes[section] === 'live'
+      );
       const next = deferStaticBootstrap(
         locale
           ? html.replace(
               '<html lang="en"',
-              '<html lang="' + (locale === 'zh' ? 'zh-Hans' : 'ru') + '"'
+              `<html lang="${locale.lang}" dir="${locale.dir}"`
             )
           : html
       );

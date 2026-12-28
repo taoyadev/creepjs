@@ -1,3 +1,4 @@
+import en from '@/messages/en/cards.json';
 import type { FingerprintResult } from '@creepjs/core';
 import {
   formatBaselineInsight,
@@ -12,7 +13,9 @@ import {
 export function renderGraphicsCollectorCard(
   key: string,
   fingerprint: FingerprintResult,
-  baseline?: BaselineResponse | null
+  baseline?: BaselineResponse | null,
+  t = en,
+  format = 'en'
 ) {
   switch (key) {
     case 'canvas':
@@ -21,21 +24,25 @@ export function renderGraphicsCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Canvas 2d"
+          title={t.fields.canvas}
           hash={fingerprint.data.canvas.hash}
           timing={fingerprint.timings.canvas}
           insight={formatBaselineInsight(
             getBaselineEstimate(baseline, 'canvas'),
             baseline?.kAnonThreshold,
-            baseline?.totalSamples
+            baseline?.totalSamples,
+            t.insight,
+            format
           )}
         >
           {fingerprint.data.canvas.dataURL && (
             <div className="space-y-2">
-              <div className="text-muted-foreground text-sm">rendering:</div>
+              <div className="text-muted-foreground text-sm">
+                {t.fields.rendering}:
+              </div>
               <img
                 src={fingerprint.data.canvas.dataURL}
-                alt="Canvas fingerprint"
+                alt={t.fields.canvasImage}
                 width={200}
                 height={50}
                 className="h-auto w-full rounded border"
@@ -50,20 +57,28 @@ export function renderGraphicsCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="WebGL"
+          title={t.collectors.webgl}
           hash={fingerprint.data.webgl.version}
           timing={fingerprint.timings.webgl}
           insight={formatBaselineInsight(
             getBaselineEstimate(baseline, 'webgl'),
             baseline?.kAnonThreshold,
-            baseline?.totalSamples
+            baseline?.totalSamples,
+            t.insight,
+            format
           )}
         >
-          <DataRow label="Vendor" value={fingerprint.data.webgl.vendor} />
-          <DataRow label="Renderer" value={fingerprint.data.webgl.renderer} />
+          <DataRow
+            label={t.fields.vendor}
+            value={fingerprint.data.webgl.vendor}
+          />
+          <DataRow
+            label={t.fields.renderer}
+            value={fingerprint.data.webgl.renderer}
+          />
           {fingerprint.data.webgl.unmaskedVendor && (
             <DataRow
-              label="Unmasked Vendor"
+              label={t.fields.unmaskedVendor}
               value={fingerprint.data.webgl.unmaskedVendor}
             />
           )}
@@ -73,9 +88,12 @@ export function renderGraphicsCollectorCard(
               value={fingerprint.data.webgl.unmaskedRenderer}
             />
           )}
-          <DataRow label="Version" value={fingerprint.data.webgl.version} />
           <DataRow
-            label="GLSL Version"
+            label={t.fields.version}
+            value={fingerprint.data.webgl.version}
+          />
+          <DataRow
+            label={t.fields.glslVersion}
             value={fingerprint.data.webgl.shadingLanguageVersion}
           />
         </FingerprintCollectorCard>
@@ -86,15 +104,17 @@ export function renderGraphicsCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="SVG Rendering"
+          title={t.collectors.svg}
           hash={fingerprint.data.svg.hash}
           timing={fingerprint.timings.svg}
         >
           <DataRow
-            label="Supported"
-            value={fingerprint.data.svg.supported ? 'Yes' : 'No'}
+            label={t.fields.supported}
+            value={fingerprint.data.svg.supported ? t.fields.yes : t.fields.no}
           />
-          <div className="text-muted-foreground mt-2 text-sm">SVG Data:</div>
+          <div className="text-muted-foreground mt-2 text-sm">
+            {t.fields.svgData}:
+          </div>
           <code className="break-all text-xs">
             {fingerprint.data.svg.data.slice(0, 10).join(', ')}...
           </code>
@@ -106,25 +126,25 @@ export function renderGraphicsCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="CSS Styles"
+          title={t.collectors.css}
           hash={fingerprint.data.css.hash}
           timing={fingerprint.timings.css}
           className="md:col-span-2"
         >
           <div className="text-muted-foreground mb-1 text-sm">
-            Computed Styles:
+            {t.fields.computed}:
           </div>
           <div
             className="max-h-48 overflow-y-auto"
             tabIndex={0}
             role="group"
-            aria-label="WebGL parameters"
+            aria-label={t.fields.computed}
           >
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <div className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-2">
               {Object.entries(fingerprint.data.css.styles)
                 .slice(0, 20)
                 .map(([key, value]) => (
-                  <div key={key} className="flex justify-between">
+                  <div key={key} className="flex justify-between gap-1">
                     <span className="text-muted-foreground truncate">
                       {key}:
                     </span>
@@ -141,12 +161,12 @@ export function renderGraphicsCollectorCard(
         <FingerprintCollectorCard
           key={key}
           techniqueKey={key}
-          title="Text Metrics"
+          title={t.collectors.textMetrics}
           hash={fingerprint.data.textMetrics.hash}
           timing={fingerprint.timings.textMetrics}
         >
           <div className="text-muted-foreground mb-1 text-sm">
-            Measurement Data:
+            {t.fields.measured}:
           </div>
           <code className="break-all text-xs">
             {fingerprint.data.textMetrics.data.slice(0, 8).join(', ')}

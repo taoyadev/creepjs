@@ -12,8 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { CopyButton } from '@/components/CopyButton';
 import { useOwnIp } from '@/components/checker/hooks/useOwnIp';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { localePath } from '@/lib/locales';
+import en from '@/messages/en/home.json';
 
 export function LiveIpCard() {
+  const { locale } = useLocale();
+  const t = useMessages('home', en).ip;
+  const ipPath = localePath(locale, 'ip');
   const state = useOwnIp();
   const load = state.refresh;
   const data = state.data;
@@ -23,22 +29,23 @@ export function LiveIpCard() {
         .join(', ')
     : '';
   const RiskIcon = data?.risk?.highRisk ? ShieldAlert : ShieldCheck;
+  const verdict = data?.risk?.band || data?.risk?.verdict;
 
   return (
     <Card className="flex min-h-[22rem] min-w-0 flex-col overflow-hidden rounded-xl shadow-none">
       <CardHeader className="border-b px-5 py-4">
         <div className="flex items-center justify-between gap-4">
           <CardTitle as="h2" className="flex items-center gap-2 text-lg">
-            <Globe2 className="h-5 w-5" aria-hidden="true" />
-            Your public IP
+            <Globe2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {t.title}
           </CardTitle>
-          {state.status !== 'loading' && (
+          {state.status === 'ready' && (
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={() => void load()}
-              aria-label="Refresh own-IP summary"
+              aria-label={t.refresh}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -46,12 +53,26 @@ export function LiveIpCard() {
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between gap-6 px-5 pb-5 pt-5">
+        {state.status === 'idle' && (
+          <div className="space-y-4">
+            <p className="text-muted-foreground text-sm leading-6">
+              {t.notice}
+            </p>
+            <Button
+              className="max-w-full whitespace-normal"
+              type="button"
+              onClick={() => void load()}
+            >
+              {t.detect}
+            </Button>
+          </div>
+        )}
         {state.status === 'loading' && (
           <div
             className="space-y-3"
             role="status"
             aria-live="polite"
-            aria-label="Loading public IP summary"
+            aria-label={t.loading}
           >
             <div className="bg-muted h-10 animate-pulse rounded-md" />
             <div className="bg-muted h-16 animate-pulse rounded-md" />
@@ -61,13 +82,10 @@ export function LiveIpCard() {
 
         {state.status === 'error' && (
           <div className="space-y-4" role="alert">
-            <p className="font-semibold">Network summary unavailable.</p>
-            <p className="text-muted-foreground text-sm leading-6">
-              The public API did not respond in time. No stale IP result is
-              shown.
-            </p>
+            <p className="font-semibold">{t.unavailable}</p>
+            <p className="text-muted-foreground text-sm leading-6">{t.error}</p>
             <Button type="button" variant="outline" onClick={() => void load()}>
-              Try again
+              {t.retry}
             </Button>
           </div>
         )}
@@ -75,53 +93,69 @@ export function LiveIpCard() {
         {state.status === 'ready' && data && (
           <div className="space-y-5">
             <div>
-              <p className="text-muted-foreground text-xs">Address</p>
+              <p className="text-muted-foreground text-xs">{t.address}</p>
               <div className="mt-2 flex items-center gap-2">
-                <code className="bg-muted min-w-0 flex-1 truncate rounded-md px-3 py-2 font-mono text-sm font-bold">
+                <code
+                  dir="ltr"
+                  className="bg-muted min-w-0 flex-1 break-all rounded-md px-3 py-2 font-mono text-sm font-bold"
+                >
                   {data.ip}
                 </code>
                 <CopyButton
                   value={data.ip}
-                  ariaLabel="Copy public IP address"
-                  successMessage="IP address copied"
+                  ariaLabel={t.copy}
+                  successMessage={t.copied}
                 />
               </div>
             </div>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground">Location</dt>
-                <dd className="text-right font-medium">
-                  {location || 'Not available'}
+                <dt className="text-muted-foreground">{t.location}</dt>
+                <dd className="text-end font-medium">
+                  {location || t.missing}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 border-b pb-3">
-                <dt className="text-muted-foreground">Network</dt>
-                <dd className="text-right font-medium">
+                <dt className="text-muted-foreground">{t.network}</dt>
+                <dd className="text-end font-medium">
                   {data.asn?.organization ??
-                    (data.asn?.number
+                    (data.asn?.number != null
                       ? `AS${data.asn.number}`
-                      : 'Not available')}
+                      : t.missing)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Risk context</dt>
-                <dd className="flex items-center gap-1.5 text-right font-medium">
-                  <RiskIcon className="h-4 w-4" aria-hidden="true" />
-                  {data.risk?.band ?? data.risk?.verdict ?? 'Geo only'}
+                <dt className="text-muted-foreground">{t.risk}</dt>
+                <dd className="flex items-center gap-1.5 text-end font-medium">
+                  {verdict && (
+                    <RiskIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  {verdict || (location ? t.geoOnly : t.missing)}
                 </dd>
               </div>
             </dl>
             <p className="text-muted-foreground text-xs leading-5">
-              {data.error
-                ? data.error
-                : 'IP risk enrichment is optional. “Geo only” means the free Cloudflare location context succeeded without a risk verdict.'}
+              {data.error === 'IP intelligence temporarily unavailable'
+                ? t.temporary
+                : data.error || t.explain}
             </p>
           </div>
         )}
 
-        <Button asChild variant="outline" className="w-full">
-          <a href={data?.ip ? `/ip?q=${encodeURIComponent(data.ip)}` : '/ip'}>
-            {data?.ip ? 'Open report for this IP' : 'Open IP risk checker'}
+        {data?.ip && (
+          <p className="text-muted-foreground text-xs leading-5">{t.query}</p>
+        )}
+        <Button
+          asChild
+          variant="outline"
+          className="w-full whitespace-normal text-center"
+        >
+          <a
+            href={
+              data?.ip ? `${ipPath}?q=${encodeURIComponent(data.ip)}` : ipPath
+            }
+          >
+            {data?.ip ? t.report : t.checker}
             <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
           </a>
         </Button>

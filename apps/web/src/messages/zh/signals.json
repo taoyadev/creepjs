@@ -1,0 +1,267 @@
+{
+  "title": "浏览器指纹特征库",
+  "intro": "从 {total} 项检测中选择一项，查看浏览器提供的实际数据，比较更改设置前后的差异，了解每项结果能说明什么、有哪些局限。",
+  "home": "首页",
+  "breadcrumb": "指纹特征",
+  "description": "浏览 CreepJS 的完整指纹特征库，涵盖 Canvas、WebGL、WebRTC、字体、存储、硬件、无障碍和隐私保护等检测。",
+  "library": "查找浏览器指纹特征",
+  "search": "搜索特征",
+  "hint": "试试字体、Canvas、存储或动画",
+  "category": "类别",
+  "all": "全部类别",
+  "investigations": "常用检测",
+  "shortcuts": {
+    "Graphics": "检查图形渲染",
+    "Accessibility": "检查显示偏好",
+    "Network": "检查网络信息暴露情况",
+    "Privacy": "检查防指纹追踪措施"
+  },
+  "reset": "清除筛选",
+  "total": {
+    "one": "{count} 项",
+    "few": "{count} 项",
+    "many": "{count} 项",
+    "other": "{count} 项"
+  },
+  "count": "显示 {visible} 项，共 {total}。",
+  "matching": "与“{query}”匹配的有 {visible} 项，共 {total}。",
+  "open": "选择一项查看结果和局限。",
+  "notice": "详情页为英文，部分检测会在打开后自动开始。",
+  "destination": "英文",
+  "empty": "没有符合筛选条件的特征",
+  "recover": "试试浏览器 API 名称、更宽泛的关键词或其他类别。",
+  "showAll": "显示全部特征",
+  "group": "{category}类特征",
+  "categories": {
+    "Graphics": "图形渲染",
+    "Browser": "浏览器",
+    "Hardware": "硬件",
+    "System": "系统",
+    "Audio": "音频",
+    "Privacy": "隐私",
+    "Accessibility": "无障碍",
+    "Network": "网络"
+  },
+  "items": {
+    "canvas": {
+      "name": "Canvas 指纹",
+      "description": "比较浏览器在二维 Canvas 画布上绘制文字和重叠图形的效果。"
+    },
+    "webgl": {
+      "name": "WebGL 指纹",
+      "description": "查看浏览器通过 WebGL 提供的厂商、渲染器、版本和图形处理能力上限。"
+    },
+    "navigator": {
+      "name": "Navigator 浏览器信息",
+      "description": "查看浏览器报告的用户代理字符串、平台、语言和功能设置。"
+    },
+    "screen": {
+      "name": "屏幕信息",
+      "description": "查看屏幕分辨率、色彩深度和设备像素比，了解显示环境。"
+    },
+    "fonts": {
+      "name": "可用字体",
+      "description": "通过测量文字尺寸，检查预设列表中有哪些字体可用。"
+    },
+    "timezone": {
+      "name": "时区信息",
+      "description": "查看浏览器使用的时区、地区设置和日期时间格式。"
+    },
+    "audio": {
+      "name": "音频指纹",
+      "description": "比较浏览器离线处理音频生成的特征值，不会录制声音。"
+    },
+    "media-devices": {
+      "name": "音视频设备",
+      "description": "查看浏览器列出的摄像头、麦克风和扬声器。检测不会请求使用这些设备。"
+    },
+    "emoji-rendering": {
+      "name": "表情符号渲染",
+      "description": "测量 DOM 中表情符号的显示尺寸，比较不同环境的渲染效果。"
+    },
+    "speech-voices": {
+      "name": "语音合成音色",
+      "description": "查看浏览器可用于朗读文本的语音、语言和默认音色。"
+    },
+    "svg-rendering": {
+      "name": "SVG 渲染",
+      "description": "测量 SVG 图形的几何尺寸，检查浏览器怎样渲染矢量图形。"
+    },
+    "math-precision": {
+      "name": "数学运算精度",
+      "description": "比较 JavaScript Math 函数的浮点运算结果，查看精度差异。"
+    },
+    "css-styles": {
+      "name": "CSS 计算样式",
+      "description": "查看计算后的 CSS 样式和系统字体，比较不同浏览器的实现差异。"
+    },
+    "text-metrics": {
+      "name": "文字尺寸",
+      "description": "查看浏览器在排版和渲染文字时测得的宽度等数值。"
+    },
+    "html-element": {
+      "name": "HTML 元素特性",
+      "description": "检查 HTML 元素提供的属性和方法，了解浏览器支持哪些 DOM 功能。"
+    },
+    "console-errors": {
+      "name": "控制台错误",
+      "description": "查看 JavaScript 错误信息和调用栈的格式，比较不同引擎的行为。"
+    },
+    "dom-rect": {
+      "name": "DOM 元素边界",
+      "description": "查看浏览器布局引擎对 DOM 元素位置和尺寸的测量精度。"
+    },
+    "mime-types": {
+      "name": "MIME 类型",
+      "description": "查看浏览器通过 Navigator 列出的 MIME 类型，了解其报告的格式支持情况。"
+    },
+    "anti-fingerprint": {
+      "name": "防指纹追踪迹象",
+      "description": "检查浏览器是否有防指纹追踪的迹象。此类检测可能误报。"
+    },
+    "content-window": {
+      "name": "内嵌框架窗口",
+      "description": "检查 iframe 的 contentWindow 对象中有哪些属性和方法可用。"
+    },
+    "css-media": {
+      "name": "CSS 媒体查询",
+      "description": "通过 CSS 媒体查询查看浏览器报告的显示偏好、屏幕方向和像素比。"
+    },
+    "screen-frame": {
+      "name": "屏幕预留区域",
+      "description": "根据屏幕可用范围，估算任务栏等系统界面在屏幕四周预留的空间。"
+    },
+    "screen-resolution": {
+      "name": "屏幕分辨率",
+      "description": "查看浏览器报告的屏幕尺寸。缩放比例和屏幕方向都可能影响结果。"
+    },
+    "color-depth": {
+      "name": "色彩深度",
+      "description": "查看浏览器通过 Screen API 报告的色彩深度。"
+    },
+    "color-gamut": {
+      "name": "显示色域",
+      "description": "通过 CSS 媒体查询查看浏览器报告的显示色域。"
+    },
+    "hardware-concurrency": {
+      "name": "逻辑处理器数量",
+      "description": "查看浏览器向网页报告的逻辑处理器数量。"
+    },
+    "device-memory": {
+      "name": "设备内存估计值",
+      "description": "查看浏览器能否提供以 GB 为单位的设备内存估计值。"
+    },
+    "touch-support": {
+      "name": "触控支持",
+      "description": "检查浏览器是否支持触摸事件，以及可同时识别的触点数。"
+    },
+    "monochrome": {
+      "name": "单色显示",
+      "description": "通过媒体查询检查屏幕是否为单色显示，并查看报告的单色位深。"
+    },
+    "hdr": {
+      "name": "HDR 支持",
+      "description": "检查浏览器是否报告屏幕支持高动态范围（HDR）显示。"
+    },
+    "vendor": {
+      "name": "浏览器厂商",
+      "description": "查看浏览器通过 navigator.vendor 报告的厂商名称。"
+    },
+    "vendor-flavors": {
+      "name": "浏览器厂商特性",
+      "description": "检查浏览器提供了哪些特定厂商的功能。"
+    },
+    "plugins": {
+      "name": "浏览器插件",
+      "description": "查看浏览器提供的插件名称及其关联的 MIME 类型。"
+    },
+    "pdf-viewer": {
+      "name": "内置 PDF 阅读器",
+      "description": "检查浏览器是否支持直接打开和查看 PDF 文件。"
+    },
+    "cookies-enabled": {
+      "name": "Cookie 启用状态",
+      "description": "查看浏览器通过 navigator.cookieEnabled 报告的 Cookie 启用状态。"
+    },
+    "indexed-db": {
+      "name": "IndexedDB 支持",
+      "description": "检查当前浏览器是否提供 IndexedDB 数据库接口。"
+    },
+    "local-storage": {
+      "name": "本地存储",
+      "description": "检查当前网页能否访问 localStorage 接口，无需写入应用数据。"
+    },
+    "session-storage": {
+      "name": "会话存储",
+      "description": "检查当前标签页能否访问 sessionStorage 接口，无需写入应用数据。"
+    },
+    "open-database": {
+      "name": "Web SQL 数据库支持",
+      "description": "检查浏览器是否仍提供旧版 Web SQL 的 openDatabase 接口。"
+    },
+    "languages": {
+      "name": "语言偏好",
+      "description": "查看浏览器向网页提供的首选语言列表。"
+    },
+    "platform": {
+      "name": "系统平台",
+      "description": "查看浏览器通过 navigator.platform 报告的操作系统平台信息。"
+    },
+    "date-time-locale": {
+      "name": "日期和时间格式",
+      "description": "查看浏览器格式化日期和时间时采用的语言和地区设置。"
+    },
+    "architecture": {
+      "name": "处理器架构",
+      "description": "比较 JavaScript 在内存中表示 NaN 的方式。这项检测无法确定处理器型号。"
+    },
+    "cpu-class": {
+      "name": "旧版 CPU 类别",
+      "description": "查看浏览器是否提供旧版 Internet Explorer 使用的 navigator.cpuClass 属性。"
+    },
+    "os-cpu": {
+      "name": "操作系统和处理器",
+      "description": "查看浏览器通过旧版 navigator.oscpu 属性提供的操作系统和处理器信息。"
+    },
+    "reduced-motion": {
+      "name": "减少动态效果",
+      "description": "检查浏览器是否报告了减少动画和动态效果的偏好。"
+    },
+    "reduced-transparency": {
+      "name": "降低透明度",
+      "description": "检查浏览器是否报告了降低界面透明度的偏好。"
+    },
+    "inverted-colors": {
+      "name": "反转颜色",
+      "description": "通过媒体查询检查浏览器是否报告了颜色反转。"
+    },
+    "forced-colors": {
+      "name": "强制颜色模式",
+      "description": "检查是否启用了强制配色，例如 Windows 的对比度主题。"
+    },
+    "contrast": {
+      "name": "对比度偏好",
+      "description": "查看浏览器报告的界面对比度偏好。"
+    },
+    "font-preferences": {
+      "name": "字体偏好",
+      "description": "查看衬线、无衬线和等宽文字计算后的 CSS 字体族。"
+    },
+    "private-click-measurement": {
+      "name": "隐私保护点击测量",
+      "description": "检查链接是否提供隐私保护点击测量（PCM）的来源标识。"
+    },
+    "webrtc": {
+      "name": "WebRTC 指纹",
+      "description": "主动运行后，检查 WebRTC 对等连接支持情况和可能暴露的 IP 地址。"
+    },
+    "service-worker": {
+      "name": "Service Worker 指纹",
+      "description": "查看浏览器对 Service Worker 的支持、注册状态和离线功能。"
+    },
+    "lies": {
+      "name": "信号一致性检查",
+      "description": "比较各项指纹特征，检查可能与信息伪装或隐私工具有关的不一致之处。"
+    }
+  }
+}

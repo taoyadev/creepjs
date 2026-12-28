@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React from 'react';
+import { useLocale, useMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
+import en from '@/messages/en/history.json';
 import {
   Card,
   CardContent,
@@ -27,13 +30,16 @@ interface FingerprintComparisonProps {
   onClose: () => void;
 }
 
+type Label = Exclude<keyof typeof en, 'exported'>;
+type Reading = string | number | boolean | undefined;
+type Direction = 'improved' | 'degraded' | 'neutral';
+
 interface ComparisonItem {
-  category: string;
   field: string;
-  value1: string | number | null;
-  value2: string | number | null;
+  value1: string;
+  value2: string;
   changed: boolean;
-  changeType?: 'improved' | 'degraded' | 'neutral';
+  changeType: Direction;
 }
 
 export function FingerprintComparison({
@@ -41,356 +47,201 @@ export function FingerprintComparison({
   fingerprint2,
   onClose,
 }: FingerprintComparisonProps) {
-  const comparison = useMemo(() => {
-    const items: ComparisonItem[] = [];
+  const t = useMessages('history', en);
+  const { format } = useLocale();
+  const percent = new Intl.NumberFormat(format, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  const elapsed = (value: number) =>
+    interpolate(t.ms, { value: Math.round(value) });
+  const groupedComparison = new Map<Label, ComparisonItem[]>();
+  const stats = {
+    totalFields: 0,
+    comparable: 0,
+    signalsChanged: 0,
+    changedFields: 0,
+    improvedFields: 0,
+    degradedFields: 0,
+  };
 
-    // Basic Info
-    items.push({
-      category: 'Basic Info',
-      field: 'Fingerprint ID',
-      value1: fingerprint1.fingerprintId,
-      value2: fingerprint2.fingerprintId,
-      changed: fingerprint1.fingerprintId !== fingerprint2.fingerprintId,
-      changeType:
-        fingerprint1.fingerprintId !== fingerprint2.fingerprintId
-          ? 'neutral'
-          : undefined,
-    });
-
-    items.push({
-      category: 'Basic Info',
-      field: 'Timestamp',
-      value1: new Date(fingerprint1.timestamp).toLocaleString(),
-      value2: new Date(fingerprint2.timestamp).toLocaleString(),
-      changed: true,
-      changeType: 'neutral',
-    });
-
-    items.push({
-      category: 'Basic Info',
-      field: 'Coverage',
-      value1: `${(fingerprint1.confidence * 100).toFixed(1)}%`,
-      value2: `${(fingerprint2.confidence * 100).toFixed(1)}%`,
-      changed: fingerprint1.confidence !== fingerprint2.confidence,
-      changeType:
-        fingerprint2.confidence > fingerprint1.confidence
-          ? 'improved'
-          : fingerprint2.confidence < fingerprint1.confidence
-            ? 'degraded'
-            : undefined,
-    });
-
-    items.push({
-      category: 'Basic Info',
-      field: 'Total Collection Time',
-      value1: `${(fingerprint1.timings.total ?? 0).toFixed(0)}ms`,
-      value2: `${(fingerprint2.timings.total ?? 0).toFixed(0)}ms`,
-      changed:
-        (fingerprint1.timings.total ?? 0) !== (fingerprint2.timings.total ?? 0),
-      changeType:
-        (fingerprint2.timings.total ?? 0) < (fingerprint1.timings.total ?? 0)
-          ? 'improved'
-          : (fingerprint2.timings.total ?? 0) >
-              (fingerprint1.timings.total ?? 0)
-            ? 'degraded'
-            : undefined,
-    });
-
-    // Canvas
-    if (fingerprint1.data.canvas || fingerprint2.data.canvas) {
-      items.push({
-        category: 'Canvas',
-        field: 'Hash',
-        value1: fingerprint1.data.canvas?.hash || 'N/A',
-        value2: fingerprint2.data.canvas?.hash || 'N/A',
-        changed:
-          fingerprint1.data.canvas?.hash !== fingerprint2.data.canvas?.hash,
-        changeType:
-          fingerprint1.data.canvas?.hash !== fingerprint2.data.canvas?.hash
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'Canvas',
-        field: 'Collection Time',
-        value1: fingerprint1.timings.canvas
-          ? `${fingerprint1.timings.canvas.toFixed(0)}ms`
-          : 'N/A',
-        value2: fingerprint2.timings.canvas
-          ? `${fingerprint2.timings.canvas.toFixed(0)}ms`
-          : 'N/A',
-        changed: fingerprint1.timings.canvas !== fingerprint2.timings.canvas,
-        changeType:
-          fingerprint2.timings.canvas && fingerprint1.timings.canvas
-            ? fingerprint2.timings.canvas < fingerprint1.timings.canvas
-              ? 'improved'
-              : 'degraded'
-            : undefined,
-      });
+  // Compare the readings before formatting them. A measured zero or false
+  // remains distinct from a missing observation in either scan.
+  function add<V extends Reading>(
+    category: Label,
+    field: Label,
+    first: V,
+    second: V,
+    display: (value: NonNullable<V>) => string = String,
+    direction?: 'lower' | 'higher'
+  ) {
+    const value1 = first == null ? t.missing : display(first);
+    const value2 = second == null ? t.missing : display(second);
+    const changed = first !== second;
+    let changeType: Direction = 'neutral';
+    if (
+      changed &&
+      direction &&
+      typeof first === 'number' &&
+      typeof second === 'number'
+    ) {
+      changeType = (direction === 'lower' ? second < first : second > first)
+        ? 'improved'
+        : 'degraded';
     }
-
-    // WebGL
-    if (fingerprint1.data.webgl || fingerprint2.data.webgl) {
-      items.push({
-        category: 'WebGL',
-        field: 'Vendor',
-        value1: fingerprint1.data.webgl?.vendor || 'N/A',
-        value2: fingerprint2.data.webgl?.vendor || 'N/A',
-        changed:
-          fingerprint1.data.webgl?.vendor !== fingerprint2.data.webgl?.vendor,
-        changeType:
-          fingerprint1.data.webgl?.vendor !== fingerprint2.data.webgl?.vendor
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'WebGL',
-        field: 'Renderer',
-        value1: fingerprint1.data.webgl?.renderer || 'N/A',
-        value2: fingerprint2.data.webgl?.renderer || 'N/A',
-        changed:
-          fingerprint1.data.webgl?.renderer !==
-          fingerprint2.data.webgl?.renderer,
-        changeType:
-          fingerprint1.data.webgl?.renderer !==
-          fingerprint2.data.webgl?.renderer
-            ? 'neutral'
-            : undefined,
-      });
+    const items = groupedComparison.get(category) ?? [];
+    items.push({ field: t[field], value1, value2, changed, changeType });
+    groupedComparison.set(category, items);
+    stats.totalFields++;
+    if (category !== 'basic' && field !== 'duration') {
+      if (first != null && second != null) stats.comparable++;
+      if (changed) stats.signalsChanged++;
     }
+    if (changed) stats.changedFields++;
+    if (changeType === 'improved') stats.improvedFields++;
+    if (changeType === 'degraded') stats.degradedFields++;
+  }
 
-    // Navigator
-    if (fingerprint1.data.navigator || fingerprint2.data.navigator) {
-      items.push({
-        category: 'Navigator',
-        field: 'User Agent',
-        value1: fingerprint1.data.navigator?.userAgent || 'N/A',
-        value2: fingerprint2.data.navigator?.userAgent || 'N/A',
-        changed:
-          fingerprint1.data.navigator?.userAgent !==
-          fingerprint2.data.navigator?.userAgent,
-        changeType:
-          fingerprint1.data.navigator?.userAgent !==
-          fingerprint2.data.navigator?.userAgent
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'Navigator',
-        field: 'Platform',
-        value1: fingerprint1.data.navigator?.platform || 'N/A',
-        value2: fingerprint2.data.navigator?.platform || 'N/A',
-        changed:
-          fingerprint1.data.navigator?.platform !==
-          fingerprint2.data.navigator?.platform,
-        changeType:
-          fingerprint1.data.navigator?.platform !==
-          fingerprint2.data.navigator?.platform
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'Navigator',
-        field: 'Languages',
-        value1: fingerprint1.data.languages?.flat().join(', ') || 'N/A',
-        value2: fingerprint2.data.languages?.flat().join(', ') || 'N/A',
-        changed:
-          JSON.stringify(fingerprint1.data.languages) !==
-          JSON.stringify(fingerprint2.data.languages),
-        changeType:
-          JSON.stringify(fingerprint1.data.languages) !==
-          JSON.stringify(fingerprint2.data.languages)
-            ? 'neutral'
-            : undefined,
-      });
-    }
-
-    // Screen
-    if (fingerprint1.data.screen || fingerprint2.data.screen) {
-      items.push({
-        category: 'Screen',
-        field: 'Resolution',
-        value1: fingerprint1.data.screen
-          ? `${fingerprint1.data.screen.width}x${fingerprint1.data.screen.height}`
-          : 'N/A',
-        value2: fingerprint2.data.screen
-          ? `${fingerprint2.data.screen.width}x${fingerprint2.data.screen.height}`
-          : 'N/A',
-        changed:
-          fingerprint1.data.screen?.width !== fingerprint2.data.screen?.width ||
-          fingerprint1.data.screen?.height !== fingerprint2.data.screen?.height,
-        changeType:
-          fingerprint1.data.screen?.width !== fingerprint2.data.screen?.width ||
-          fingerprint1.data.screen?.height !== fingerprint2.data.screen?.height
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'Screen',
-        field: 'Color Depth',
-        value1: fingerprint1.data.screen?.colorDepth
-          ? `${fingerprint1.data.screen.colorDepth} bits`
-          : 'N/A',
-        value2: fingerprint2.data.screen?.colorDepth
-          ? `${fingerprint2.data.screen.colorDepth} bits`
-          : 'N/A',
-        changed:
-          fingerprint1.data.screen?.colorDepth !==
-          fingerprint2.data.screen?.colorDepth,
-        changeType:
-          fingerprint1.data.screen?.colorDepth !==
-          fingerprint2.data.screen?.colorDepth
-            ? 'neutral'
-            : undefined,
-      });
-    }
-
-    // Fonts
-    if (fingerprint1.data.fonts || fingerprint2.data.fonts) {
-      items.push({
-        category: 'Fonts',
-        field: 'Detected Count',
-        value1: fingerprint1.data.fonts?.count || 0,
-        value2: fingerprint2.data.fonts?.count || 0,
-        changed:
-          fingerprint1.data.fonts?.count !== fingerprint2.data.fonts?.count,
-        changeType:
-          fingerprint1.data.fonts?.count !== fingerprint2.data.fonts?.count
-            ? 'neutral'
-            : undefined,
-      });
-    }
-
-    // Timezone
-    if (fingerprint1.data.timezone || fingerprint2.data.timezone) {
-      items.push({
-        category: 'Timezone',
-        field: 'Timezone',
-        value1: fingerprint1.data.timezone?.timezone || 'N/A',
-        value2: fingerprint2.data.timezone?.timezone || 'N/A',
-        changed:
-          fingerprint1.data.timezone?.timezone !==
-          fingerprint2.data.timezone?.timezone,
-        changeType:
-          fingerprint1.data.timezone?.timezone !==
-          fingerprint2.data.timezone?.timezone
-            ? 'neutral'
-            : undefined,
-      });
-
-      items.push({
-        category: 'Timezone',
-        field: 'Offset',
-        value1: fingerprint1.data.timezone?.timezoneOffset ?? 'N/A',
-        value2: fingerprint2.data.timezone?.timezoneOffset ?? 'N/A',
-        changed:
-          fingerprint1.data.timezone?.timezoneOffset !==
-          fingerprint2.data.timezone?.timezoneOffset,
-        changeType:
-          fingerprint1.data.timezone?.timezoneOffset !==
-          fingerprint2.data.timezone?.timezoneOffset
-            ? 'neutral'
-            : undefined,
-      });
-    }
-
-    // Audio
-    if (fingerprint1.data.audio || fingerprint2.data.audio) {
-      items.push({
-        category: 'Audio',
-        field: 'Hash',
-        value1: fingerprint1.data.audio?.hash || 'N/A',
-        value2: fingerprint2.data.audio?.hash || 'N/A',
-        changed:
-          fingerprint1.data.audio?.hash !== fingerprint2.data.audio?.hash,
-        changeType:
-          fingerprint1.data.audio?.hash !== fingerprint2.data.audio?.hash
-            ? 'neutral'
-            : undefined,
-      });
-    }
-
-    // Lies Detection
-    if (fingerprint1.data.lies || fingerprint2.data.lies) {
-      items.push({
-        category: 'Lies Detection',
-        field: 'Total Lies',
-        value1: fingerprint1.data.lies?.liesCount || 0,
-        value2: fingerprint2.data.lies?.liesCount || 0,
-        changed:
-          fingerprint1.data.lies?.liesCount !==
-          fingerprint2.data.lies?.liesCount,
-        changeType:
-          fingerprint2.data.lies && fingerprint1.data.lies
-            ? fingerprint2.data.lies.liesCount <
-              fingerprint1.data.lies.liesCount
-              ? 'improved'
-              : fingerprint2.data.lies.liesCount >
-                  fingerprint1.data.lies.liesCount
-                ? 'degraded'
-                : undefined
-            : undefined,
-      });
-    }
-
-    return items;
-  }, [fingerprint1, fingerprint2]);
-
-  const stats = useMemo(() => {
-    const totalFields = comparison.length;
-    const changedFields = comparison.filter((item) => item.changed).length;
-    const improvedFields = comparison.filter(
-      (item) => item.changeType === 'improved'
-    ).length;
-    const degradedFields = comparison.filter(
-      (item) => item.changeType === 'degraded'
-    ).length;
-
-    return {
-      totalFields,
-      changedFields,
-      unchangedFields: totalFields - changedFields,
-      improvedFields,
-      degradedFields,
-      changePercentage:
-        totalFields > 0 ? (changedFields / totalFields) * 100 : 0,
-    };
-  }, [comparison]);
-
-  // Group by category
-  const groupedComparison = useMemo(() => {
-    const groups: Record<string, ComparisonItem[]> = {};
-    comparison.forEach((item) => {
-      if (!groups[item.category]) {
-        groups[item.category] = [];
-      }
-      groups[item.category].push(item);
-    });
-    return groups;
-  }, [comparison]);
-
+  const a = fingerprint1.data;
+  const b = fingerprint2.data;
+  add('basic', 'id', fingerprint1.fingerprintId, fingerprint2.fingerprintId);
+  add(
+    'basic',
+    'timestamp',
+    fingerprint1.timestamp,
+    fingerprint2.timestamp,
+    (value) => new Date(value).toLocaleString(format)
+  );
+  add(
+    'basic',
+    'coverage',
+    fingerprint1.confidence,
+    fingerprint2.confidence,
+    (value) => percent.format(value),
+    'higher'
+  );
+  add(
+    'basic',
+    'totalDuration',
+    fingerprint1.timings.total,
+    fingerprint2.timings.total,
+    elapsed,
+    'lower'
+  );
+  if (a.canvas || b.canvas) {
+    add('canvas', 'hash', a.canvas?.hash, b.canvas?.hash);
+    add(
+      'canvas',
+      'duration',
+      fingerprint1.timings.canvas,
+      fingerprint2.timings.canvas,
+      elapsed,
+      'lower'
+    );
+  }
+  if (a.webgl || b.webgl) {
+    add('webgl', 'vendor', a.webgl?.vendor, b.webgl?.vendor);
+    add('webgl', 'renderer', a.webgl?.renderer, b.webgl?.renderer);
+    if (a.webgl?.unmaskedRenderer || b.webgl?.unmaskedRenderer)
+      add(
+        'webgl',
+        'unmaskedRenderer',
+        a.webgl?.unmaskedRenderer,
+        b.webgl?.unmaskedRenderer
+      );
+  }
+  if (a.navigator || b.navigator) {
+    add('browser', 'agent', a.navigator?.userAgent, b.navigator?.userAgent);
+    add('browser', 'platform', a.navigator?.platform, b.navigator?.platform);
+    add('browser', 'language', a.navigator?.language, b.navigator?.language);
+  }
+  if (a.languages || b.languages)
+    add(
+      'browser',
+      'languages',
+      a.languages?.flat().join(', '),
+      b.languages?.flat().join(', ')
+    );
+  if (a.hardwareConcurrency != null || b.hardwareConcurrency != null)
+    add('browser', 'threads', a.hardwareConcurrency, b.hardwareConcurrency);
+  if (a.touchSupport || b.touchSupport)
+    add(
+      'browser',
+      'touch',
+      a.touchSupport?.maxTouchPoints,
+      b.touchSupport?.maxTouchPoints
+    );
+  if (a.cookiesEnabled != null || b.cookiesEnabled != null)
+    add('browser', 'cookies', a.cookiesEnabled, b.cookiesEnabled, (value) =>
+      value ? t.enabled : t.disabled
+    );
+  if (a.screen || b.screen) {
+    const resolution = (screen: typeof a.screen) =>
+      screen && `${screen.width} × ${screen.height}`;
+    add('screen', 'resolution', resolution(a.screen), resolution(b.screen));
+    add(
+      'screen',
+      'ratio',
+      a.screen?.devicePixelRatio,
+      b.screen?.devicePixelRatio
+    );
+    add(
+      'screen',
+      'depth',
+      a.screen?.colorDepth,
+      b.screen?.colorDepth,
+      (value) => interpolate(t.bits, { value })
+    );
+  }
+  if (a.fonts || b.fonts)
+    add('fonts', 'fontCount', a.fonts?.count, b.fonts?.count);
+  if (a.timezone || b.timezone) {
+    add('zone', 'zone', a.timezone?.timezone, b.timezone?.timezone);
+    add(
+      'zone',
+      'offset',
+      a.timezone?.timezoneOffset,
+      b.timezone?.timezoneOffset
+    );
+  }
+  if (a.audio || b.audio) add('audio', 'hash', a.audio?.hash, b.audio?.hash);
+  if (a.lies || b.lies)
+    add(
+      'consistency',
+      'inconsistencies',
+      a.lies?.liesCount,
+      b.lies?.liesCount,
+      String,
+      'lower'
+    );
   return (
     <div className="space-y-6">
       {/* Header */}
       <Card className="border-primary/20 border-2">
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex min-w-0 items-center gap-2">
                 <ArrowLeftRight className="h-5 w-5" />
-                Fingerprint Comparison
+                {t.comparison}
               </CardTitle>
-              <CardDescription>
-                Detailed side-by-side comparison of two fingerprint records
-              </CardDescription>
+              <CardDescription>{t.comparisonIntro}</CardDescription>
+              <p className="text-sm font-semibold" role="status">
+                {stats.signalsChanged
+                  ? interpolate(t.signalCount, { count: stats.signalsChanged })
+                  : stats.comparable
+                    ? t.sameSignals
+                    : t.noSignals}
+              </p>
             </div>
-            <Button variant="outline" size="sm" onClick={onClose}>
-              Close Comparison
+            <Button
+              variant="outline"
+              size="sm"
+              className="max-w-full whitespace-normal"
+              onClick={onClose}
+            >
+              {t.close}
             </Button>
           </div>
         </CardHeader>
@@ -400,35 +251,35 @@ export function FingerprintComparison({
             <div className="bg-muted/50 space-y-1 rounded-lg p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <Hash className="h-4 w-4" />
-                <span>Total Fields</span>
+                <span>{t.fields}</span>
               </div>
               <div className="text-2xl font-bold">{stats.totalFields}</div>
             </div>
             <div className="space-y-1 rounded-lg border border-orange-500/20 bg-orange-500/10 p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <AlertTriangle className="h-4 w-4 text-orange-500" />
-                <span>Changed</span>
+                <span>{t.changed}</span>
               </div>
               <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                 {stats.changedFields}
               </div>
               <div className="text-muted-foreground text-xs">
-                {stats.changePercentage.toFixed(1)}%
+                {percent.format(stats.changedFields / stats.totalFields)}
               </div>
             </div>
             <div className="space-y-1 rounded-lg border border-green-500/20 bg-green-500/10 p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <CheckCircle className="h-4 w-4 text-green-500" />
-                <span>Unchanged</span>
+                <span>{t.unchanged}</span>
               </div>
               <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                {stats.unchangedFields}
+                {stats.totalFields - stats.changedFields}
               </div>
             </div>
             <div className="space-y-1 rounded-lg border border-blue-500/20 bg-blue-500/10 p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <TrendingUp className="h-4 w-4 text-blue-500" />
-                <span>Improved</span>
+                <span>{t.improved}</span>
               </div>
               <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {stats.improvedFields}
@@ -437,7 +288,7 @@ export function FingerprintComparison({
             <div className="space-y-1 rounded-lg border border-red-500/20 bg-red-500/10 p-4">
               <div className="text-muted-foreground flex items-center gap-2 text-sm">
                 <TrendingDown className="h-4 w-4 text-red-500" />
-                <span>Degraded</span>
+                <span>{t.degraded}</span>
               </div>
               <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {stats.degradedFields}
@@ -448,16 +299,16 @@ export function FingerprintComparison({
       </Card>
 
       {/* Detailed Comparison */}
-      {Object.entries(groupedComparison).map(([category, items]) => (
+      {Array.from(groupedComparison).map(([category, items]) => (
         <Card key={category}>
           <CardHeader>
-            <CardTitle className="text-lg">{category}</CardTitle>
+            <CardTitle className="text-lg">{t[category]}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
               {items.map((item, index) => (
                 <div
-                  key={`${item.category}-${item.field}-${index}`}
+                  key={`${item.field}-${index}`}
                   className={`rounded-lg border p-4 ${
                     item.changed
                       ? 'border-orange-500/20 bg-orange-500/5'
@@ -466,26 +317,26 @@ export function FingerprintComparison({
                 >
                   <div className="space-y-3">
                     {/* Field Name */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="text-sm font-medium">{item.field}</div>
                       {item.changed && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
                           {item.changeType === 'improved' && (
                             <div className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400">
                               <TrendingUp className="h-3 w-3" />
-                              <span>Improved</span>
+                              <span>{t.improved}</span>
                             </div>
                           )}
                           {item.changeType === 'degraded' && (
                             <div className="flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
                               <TrendingDown className="h-3 w-3" />
-                              <span>Degraded</span>
+                              <span>{t.degraded}</span>
                             </div>
                           )}
                           {item.changeType === 'neutral' && (
                             <div className="flex items-center gap-1 text-xs text-orange-600 dark:text-orange-400">
                               <Minus className="h-3 w-3" />
-                              <span>Changed</span>
+                              <span>{t.changed}</span>
                             </div>
                           )}
                         </div>
@@ -497,19 +348,19 @@ export function FingerprintComparison({
                       <div className="space-y-1">
                         <div className="text-muted-foreground flex items-center gap-2 text-xs">
                           <Calendar className="h-3 w-3" />
-                          Fingerprint 1 (Older)
+                          {t.older}
                         </div>
-                        <div className="break-all font-mono text-sm">
-                          {String(item.value1)}
+                        <div dir="auto" className="break-all font-mono text-sm">
+                          {item.value1}
                         </div>
                       </div>
                       <div className="space-y-1">
                         <div className="text-muted-foreground flex items-center gap-2 text-xs">
                           <Calendar className="h-3 w-3" />
-                          Fingerprint 2 (Newer)
+                          {t.newer}
                         </div>
-                        <div className="break-all font-mono text-sm">
-                          {String(item.value2)}
+                        <div dir="auto" className="break-all font-mono text-sm">
+                          {item.value2}
                         </div>
                       </div>
                     </div>

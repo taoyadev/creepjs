@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FingerprintResult } from '@creepjs/core';
+import ru from '@/messages/ru/network.json';
 import { buildNetworkTrustModel } from './network-trust-model';
 
 function fingerprint(overrides: Record<string, unknown> = {}) {
@@ -80,5 +81,40 @@ describe('network trust model', () => {
         tone: 'neutral',
       })
     );
+  });
+
+  it.each<[number, string]>([
+    [1, '1 противоречие'],
+    [2, '2 противоречия'],
+    [5, '5 противоречий'],
+    [21, '21 противоречие'],
+  ])(
+    'formats %i inconsistencies from the current scan alone',
+    (liesCount, expected) => {
+      const model = buildNetworkTrustModel(
+        fingerprint({ lies: { liesCount } }),
+        { status: 'idle', data: null },
+        ru,
+        'ru-RU'
+      );
+      expect(model.dimensions[0].value).toBe(expected);
+      expect(model.ip).toBeNull();
+      expect(model.tone).toBe('review');
+    }
+  );
+
+  it('does not treat missing checks as successful observations', () => {
+    const model = buildNetworkTrustModel(
+      fingerprint({
+        lies: undefined,
+        navigator: undefined,
+        resistance: undefined,
+      }),
+      { status: 'idle', data: null }
+    );
+    expect(
+      model.dimensions.filter(({ value }) => value === 'Unavailable')
+    ).toHaveLength(3);
+    expect(model.dimensions.at(-1)?.value).toBe('Not requested');
   });
 });

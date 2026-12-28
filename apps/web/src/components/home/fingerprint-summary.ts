@@ -1,4 +1,6 @@
 import type { FingerprintData, FingerprintResult } from '@creepjs/core';
+import { interpolate, plural } from '@/lib/messages';
+import en from '@/messages/en/home.json';
 
 /**
  * Homepage reading of a completed scan. Type-only imports keep the collectors
@@ -35,7 +37,8 @@ const SYSTEMS: ReadonlyArray<readonly [RegExp, string]> = [
 
 /** What the user agent string claims, e.g. "Chrome 141 on macOS". */
 export function describeUserAgent(
-  userAgent: string | undefined
+  userAgent: string | undefined,
+  template = en.summary.agent
 ): string | null {
   if (!userAgent) return null;
   let browser: string | null = null;
@@ -48,7 +51,7 @@ export function describeUserAgent(
   }
   const system =
     SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1] ?? null;
-  if (browser && system) return `${browser} on ${system}`;
+  if (browser && system) return interpolate(template, { browser, system });
   return browser ?? system;
 }
 
@@ -72,9 +75,6 @@ export function describeRenderer(renderer: string | undefined): string | null {
   return device || renderer;
 }
 
-const plural = (count: number, one: string, many: string) =>
-  `${count} ${count === 1 ? one : many}`;
-
 function describeLanguages(languages: FingerprintData['languages']) {
   const unique = [...new Set(languages?.flat().filter(Boolean) ?? [])];
   if (unique.length === 0) return null;
@@ -82,118 +82,140 @@ function describeLanguages(languages: FingerprintData['languages']) {
   return unique.slice(0, 3).join(', ') + (rest > 0 ? ` +${rest}` : '');
 }
 
-export const SIGNAL_ROWS: readonly SignalRow[] = [
-  {
-    key: 'browser',
-    label: 'User agent',
-    collectors: ['navigator'],
-    read: ({ navigator: nav }) =>
-      describeUserAgent(nav?.userAgent) ?? (nav?.userAgent || null),
-  },
-  {
-    key: 'graphics',
-    label: 'Graphics',
-    collectors: ['webgl'],
-    read: ({ webgl }) =>
-      describeRenderer(webgl?.unmaskedRenderer || webgl?.renderer),
-  },
-  {
-    key: 'screen',
-    label: 'Screen',
-    collectors: ['screen'],
-    read: ({ screen: display }) =>
-      display
-        ? `${display.width} × ${display.height}, ${Number(display.devicePixelRatio.toFixed(2))}x pixel ratio`
-        : null,
-  },
-  {
-    key: 'hardware',
-    label: 'Reported hardware',
-    collectors: ['hardwareConcurrency', 'deviceMemory'],
-    read: ({ hardwareConcurrency, deviceMemory }) =>
-      [
-        hardwareConcurrency == null
-          ? null
-          : plural(hardwareConcurrency, 'logical core', 'logical cores'),
-        deviceMemory == null ? null : `${deviceMemory} GB memory`,
-      ]
-        .filter(Boolean)
-        .join(', ') || null,
-  },
-  {
-    key: 'timezone',
-    label: 'Time zone',
-    collectors: ['timezone'],
-    read: ({ timezone }) => timezone?.timezone || null,
-  },
-  {
-    key: 'languages',
-    label: 'Languages',
-    collectors: ['languages'],
-    read: ({ languages }) => describeLanguages(languages),
-  },
-  {
-    key: 'webrtc',
-    label: 'WebRTC',
-    collectors: ['webrtc'],
-    read: ({ webrtc }) => {
-      if (!webrtc) return null;
-      if (!webrtc.supported) return 'Not supported';
-      // `local` holds every gathered ICE candidate; `public` the public IPv4s.
-      if (webrtc.candidates.local.length === 0)
-        return 'No network addresses gathered';
-      const exposed = webrtc.candidates.public.length;
-      return exposed > 0
-        ? `Reveals ${plural(exposed, 'public IP', 'public IPs')}`
-        : 'No public IP revealed';
+export function signalRows(
+  { rows, summary: t }: typeof en,
+  format: string
+): readonly SignalRow[] {
+  return [
+    {
+      key: 'browser',
+      label: rows.browser,
+      collectors: ['navigator'],
+      read: ({ navigator: nav }) =>
+        describeUserAgent(nav?.userAgent, t.agent) ?? (nav?.userAgent || null),
     },
-  },
-  {
-    key: 'consistency',
-    label: 'Consistency',
-    collectors: ['lies'],
-    read: ({ lies }) => {
-      if (!lies) return null;
-      return lies.liesCount === 0
-        ? 'No inconsistencies observed'
-        : `${plural(lies.liesCount, 'inconsistency', 'inconsistencies')} observed`;
+    {
+      key: 'graphics',
+      label: rows.graphics,
+      collectors: ['webgl'],
+      read: ({ webgl }) =>
+        describeRenderer(webgl?.unmaskedRenderer || webgl?.renderer),
     },
-  },
-];
+    {
+      key: 'screen',
+      label: rows.screen,
+      collectors: ['screen'],
+      read: ({ screen: display }) =>
+        display
+          ? interpolate(t.display, {
+              width: display.width,
+              height: display.height,
+              ratio: Number(display.devicePixelRatio.toFixed(2)),
+            })
+          : null,
+    },
+    {
+      key: 'hardware',
+      label: rows.hardware,
+      collectors: ['hardwareConcurrency', 'deviceMemory'],
+      read: ({ hardwareConcurrency, deviceMemory }) =>
+        [
+          hardwareConcurrency == null
+            ? null
+            : plural(t.cores, hardwareConcurrency, format),
+          deviceMemory == null
+            ? null
+            : interpolate(t.memory, { value: deviceMemory }),
+        ]
+          .filter(Boolean)
+          .join(', ') || null,
+    },
+    {
+      key: 'timezone',
+      label: rows.timezone,
+      collectors: ['timezone'],
+      read: ({ timezone }) => timezone?.timezone || null,
+    },
+    {
+      key: 'languages',
+      label: rows.languages,
+      collectors: ['languages'],
+      read: ({ languages }) => describeLanguages(languages),
+    },
+    {
+      key: 'webrtc',
+      label: rows.webrtc,
+      collectors: ['webrtc'],
+      read: ({ webrtc }) => {
+        if (!webrtc) return null;
+        if (!webrtc.supported) return t.unsupported;
+        // `local` holds every gathered ICE candidate; `public` the public IPv4s.
+        if (webrtc.candidates.local.length === 0) return t.noAddresses;
+        const exposed = webrtc.candidates.public.length;
+        return exposed > 0 ? plural(t.revealed, exposed, format) : t.noPublicIp;
+      },
+    },
+    {
+      key: 'consistency',
+      label: rows.consistency,
+      collectors: ['lies'],
+      read: ({ lies }) => {
+        if (!lies) return null;
+        return lies.liesCount === 0
+          ? t.consistent
+          : plural(t.inconsistent, lies.liesCount, format);
+      },
+    },
+  ];
+}
 
-export function formatDuration(milliseconds: number | undefined): string {
+export const SIGNAL_ROWS = signalRows(en, 'en');
+
+export function formatDuration(
+  milliseconds: number | undefined,
+  t = en.summary,
+  format = 'en'
+): string {
   const value = milliseconds ?? 0;
   const rounded = Math.round(value);
-  return rounded < 1000 ? `${rounded} ms` : `${(value / 1000).toFixed(1)} s`;
+  if (rounded < 1000) return interpolate(t.milliseconds, { value: rounded });
+  const seconds = new Intl.NumberFormat(format, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(value / 1000);
+  return interpolate(t.seconds, { value: seconds });
 }
 
 /**
- * Headline for a finished scan. Unavailable APIs are normal differences
- * between browsers, so only failed checks qualify the result.
+ * Unavailable APIs are normal differences between browsers, so only failed
+ * checks qualify the completed scan.
  */
-export function describeScanHeadline(result: FingerprintResult): string {
+export function describeScanHeadline(
+  result: FingerprintResult,
+  t = en.summary
+): string {
   const { successful, failed } = result.coverage;
-  if (successful === 0) return 'No values returned';
-  return failed > 0 ? 'Scan finished with failed checks' : 'Scan complete';
+  if (successful === 0) return t.empty;
+  return failed > 0 ? t.partial : t.done;
 }
 
-export function describeCoverage(result: FingerprintResult): string {
+export function describeCoverage(
+  result: FingerprintResult,
+  t = en.summary,
+  format = 'en'
+): string {
   const { successful, failed, skipped } = result.coverage;
   const total = successful + failed + skipped;
-  const time = formatDuration(result.timings.total);
-  if (successful === 0)
-    return `None of the ${total} checks returned a value. A browser setting or extension may block these APIs.`;
-  if (successful === total)
-    return `All ${total} checks returned values in ${time}.`;
-  const gaps = [
-    failed > 0 ? `${failed} failed` : null,
-    skipped > 0
-      ? `${skipped} ${skipped === 1 ? 'is' : 'are'} not available in this browser`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' and ');
-  return `${successful} of ${total} checks returned values in ${time}. ${gaps}.`;
+  const time = formatDuration(result.timings.total, t, format);
+  if (successful === 0) return interpolate(t.noResults, { total });
+  if (successful === total) return interpolate(t.all, { total, time });
+  const failures = failed > 0 ? interpolate(t.failed, { count: failed }) : '';
+  const unavailable = skipped > 0 ? plural(t.unavailable, skipped, format) : '';
+  const gaps =
+    failures && unavailable
+      ? interpolate(t.gaps, { failed: failures, unavailable })
+      : failures || unavailable;
+  return interpolate(t.some, { successful, total, time, gaps });
 }
 
 export interface GlyphRing {

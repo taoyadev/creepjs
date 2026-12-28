@@ -21,7 +21,11 @@ import Script from 'next/script';
 function isDoNotTrackEnabled(): boolean {
   const nav =
     typeof navigator !== 'undefined'
-      ? (navigator as unknown as { doNotTrack?: string; msDoNotTrack?: string })
+      ? (navigator as unknown as {
+          doNotTrack?: string;
+          msDoNotTrack?: string;
+          globalPrivacyControl?: boolean;
+        })
       : undefined;
 
   const win =
@@ -31,7 +35,7 @@ function isDoNotTrackEnabled(): boolean {
 
   const dnt = nav?.doNotTrack || win?.doNotTrack || nav?.msDoNotTrack;
 
-  return dnt === '1' || dnt === 'yes';
+  return nav?.globalPrivacyControl === true || dnt === '1' || dnt === 'yes';
 }
 
 export function CloudflareAnalytics() {

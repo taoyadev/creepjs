@@ -1,3 +1,5 @@
+import { interpolate } from '@/lib/messages';
+import en from '@/messages/en/cards.json';
 import type { FingerprintResult } from '@creepjs/core';
 import { fetchJson } from '@/lib/api-client';
 
@@ -29,6 +31,7 @@ export interface BaselineSummary {
   availableComponents: number;
   estimates: Array<BaselineEstimate & { rarity: number; sampleSize: number }>;
   withheld: string[];
+  invalid: boolean;
 }
 
 export interface BaselineProgress {
@@ -149,21 +152,23 @@ function hasEstimate(
 }
 
 export function summarizeBaseline(
-  baseline: BaselineResponse | null | undefined
+  baseline: BaselineResponse | null | undefined,
+  names: Record<BaselineComponent, string> = labels
 ): BaselineSummary | null {
   if (!baseline || !validSample(baseline.totalSamples, baseline.kAnonThreshold))
     return null;
   const traits = (Object.keys(labels) as BaselineComponent[])
     .map((key) => getBaselineEstimate(baseline, key))
     .filter((trait) => trait !== null);
-  const estimates = getBaselineProgress(baseline).warming
+  const { warming } = getBaselineProgress(baseline);
+  const estimates = warming
     ? []
     : traits.filter((trait) =>
         hasEstimate(trait, baseline.totalSamples, baseline.kAnonThreshold)
       );
   const withheld = traits
-    .filter((trait) => trait?.suppressed)
-    .map((trait) => labelForBaselineComponent(trait.component));
+    .filter((trait) => trait.suppressed === true)
+    .map((trait) => names[trait.component]);
 
   const rarityScore = estimates.length
     ? estimates.reduce((sum, estimate) => sum + (1 - estimate.rarity), 0) /
@@ -177,6 +182,12 @@ export function summarizeBaseline(
     availableComponents: estimates.length,
     estimates,
     withheld,
+    // Exclude inconsistent groups without discarding valid siblings. No
+    // individual estimates can be evaluated while the sample is warming.
+    invalid:
+      !warming &&
+      Object.keys(baseline.estimates).length >
+        estimates.length + withheld.length,
   };
 }
 
@@ -191,7 +202,9 @@ export function getBaselineEstimate(
 export function formatBaselineInsight(
   estimate: BaselineEstimate | null | undefined,
   kAnonThreshold: number | undefined,
-  totalSamples?: number
+  totalSamples?: number,
+  messages = en.insight,
+  format = 'en'
 ) {
   if (!estimate) return null;
   const threshold = kAnonThreshold;
@@ -200,16 +213,24 @@ export function formatBaselineInsight(
     threshold === undefined ||
     !validSample(totalSamples, threshold)
   )
-    return 'No estimate available for this trait';
+    return messages.unavailable;
+  const counts = {
+    total: totalSamples.toLocaleString(format),
+    threshold: threshold.toLocaleString(format),
+  };
   if (totalSamples < threshold) {
-    return `Baseline warming up (${totalSamples}/${threshold})`;
+    return interpolate(messages.warming, counts);
   }
-  if (estimate.suppressed) {
-    return `Population rarity hidden until at least ${threshold} matching samples exist`;
+  if (estimate.suppressed === true) {
+    return interpolate(messages.withheld, counts);
   }
 
   if (!hasEstimate(estimate, totalSamples, threshold))
-    return 'No estimate available for this trait';
+    return messages.unavailable;
   const rarityPercent = Math.round((1 - estimate.rarity) * 100);
-  return `${estimate.sampleSize} matches in ${totalSamples} API submissions · ${rarityPercent}% rarity`;
+  return interpolate(messages.matches, {
+    matches: estimate.sampleSize.toLocaleString(format),
+    total: counts.total,
+    rarity: (rarityPercent / 100).toLocaleString(format, { style: 'percent' }),
+  });
 }
